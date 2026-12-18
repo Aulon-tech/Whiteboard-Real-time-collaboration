@@ -1,14 +1,15 @@
-// Whiteboard screen: wires the canvas, toolbar, top bar, Firebase sync and presence together.
+// Whiteboard screen: wires the canvas, toolbars, Firebase sync, presence and cursors together.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { WifiOff } from 'lucide-react';
+import { Redo2, Undo2, WifiOff } from 'lucide-react';
 import Canvas from '../components/Canvas.jsx';
-import Toolbar, { COLORS } from '../components/Toolbar.jsx';
+import Toolbar, { COLORS, TOOL_SHORTCUTS, ToolButton } from '../components/Toolbar.jsx';
 import TopBar from '../components/TopBar.jsx';
 import Modal from '../components/Modal.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { useBoard } from '../hooks/useBoard.js';
 import { usePresence } from '../hooks/usePresence.js';
+import { useCursors } from '../hooks/useCursors.js';
 import { isFirebaseConfigured } from '../firebase.js';
 import { exportBoardPNG } from '../utils/draw.js';
 import { colorFromId, getStoredName, getUserId, isValidRoomId, setStoredName } from '../utils/id.js';
@@ -62,6 +63,7 @@ function BoardRoom({ roomId }) {
   const users = usePresence(roomId, user, {
     onUserJoined: (u) => toast(`${u.name} joined`, { type: 'join' }),
   });
+  const { cursors, moveCursor, hideCursor } = useCursors(roomId, user);
 
   useEffect(() => {
     document.title = `Board ${roomId} — Whiteboard`;
@@ -69,6 +71,10 @@ function BoardRoom({ roomId }) {
 
   const handleUndo = useCallback(() => {
     if (!board.undo()) toast('Nothing to undo', { type: 'info', duration: 1600 });
+  }, [board, toast]);
+
+  const handleRedo = useCallback(() => {
+    if (!board.redo()) toast('Nothing to redo', { type: 'info', duration: 1600 });
   }, [board, toast]);
 
   const handleCopyLink = useCallback(async () => {
@@ -92,7 +98,7 @@ function BoardRoom({ roomId }) {
     toast('Board cleared', { type: 'clear' });
   };
 
-  // Keyboard shortcuts: P = pen, E = eraser, Ctrl/Cmd+Z = undo.
+  // Keyboard shortcuts: tool letters (P, E, L, A, R, O, T), Ctrl+Z undo, Ctrl+Y / Ctrl+Shift+Z redo.
   useEffect(() => {
     const onKeyDown = (e) => {
       if (confirmClear || !name) return;
@@ -103,18 +109,22 @@ function BoardRoom({ roomId }) {
       if (typing) return;
 
       const key = e.key.toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && key === 'z') {
-        e.preventDefault();
-        handleUndo();
+      if (e.ctrlKey || e.metaKey) {
+        if ((key === 'z' && e.shiftKey) || key === 'y') {
+          e.preventDefault();
+          handleRedo();
+        } else if (key === 'z') {
+          e.preventDefault();
+          handleUndo();
+        }
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (key === 'p') setTool('pen');
-      if (key === 'e') setTool('eraser');
+      if (e.altKey) return;
+      if (TOOL_SHORTCUTS[key]) setTool(TOOL_SHORTCUTS[key]);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [confirmClear, name, handleUndo]);
+  }, [confirmClear, name, handleUndo, handleRedo]);
 
   const submitName = (e) => {
     e.preventDefault();
@@ -126,7 +136,14 @@ function BoardRoom({ roomId }) {
 
   return (
     <div className="board-page">
-      <TopBar roomId={roomId} users={users} currentUserId={userId} onCopyLink={handleCopyLink} />
+      <TopBar
+        roomId={roomId}
+        users={users}
+        currentUserId={userId}
+        onCopyLink={handleCopyLink}
+        onExport={handleExport}
+        onClear={() => setConfirmClear(true)}
+      />
 
       {!isFirebaseConfigured && (
         <div className="notice" role="note">
@@ -137,7 +154,15 @@ function BoardRoom({ roomId }) {
         </div>
       )}
 
-      <Canvas board={board} tool={tool} color={color} size={size} />
+      <Canvas
+        board={board}
+        tool={tool}
+        color={color}
+        size={size}
+        cursors={cursors}
+        onCursorMove={moveCursor}
+        onCursorLeave={hideCursor}
+      />
 
       {board.loading && (
         <div className="board-loading" role="status">
@@ -146,6 +171,15 @@ function BoardRoom({ roomId }) {
         </div>
       )}
 
+      <div className="history-controls glass" role="group" aria-label="History">
+        <ToolButton label="Undo" shortcut="Ctrl+Z" onClick={handleUndo}>
+          <Undo2 size={18} />
+        </ToolButton>
+        <ToolButton label="Redo" shortcut="Ctrl+Y" onClick={handleRedo}>
+          <Redo2 size={18} />
+        </ToolButton>
+      </div>
+
       <Toolbar
         tool={tool}
         onToolChange={setTool}
@@ -153,9 +187,6 @@ function BoardRoom({ roomId }) {
         onColorChange={setColor}
         size={size}
         onSizeChange={setSize}
-        onUndo={handleUndo}
-        onClear={() => setConfirmClear(true)}
-        onExport={handleExport}
       />
 
       <Modal

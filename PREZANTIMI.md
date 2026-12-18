@@ -30,9 +30,19 @@ Kushdo që e hap `/board/K7QF2M` sheh të njëjtën tabelë dhe vizatimet e të 
 Realtime Database është një pemë e madhe JSON:
 
 ```
-boards/{roomId}/strokes/{strokeId} = { userId, tool, color, size, points: [{x,y}, ...], createdAt }
+boards/{roomId}/strokes/{strokeId} = { userId, tool, color, size, points: [{x,y}, ...], createdAt, text? }
 boards/{roomId}/users/{userId}     = { name, color, joinedAt }
+boards/{roomId}/cursors/{userId}   = { x, y, name, color }
 ```
+
+Çdo element në tabelë përdor të njëjtën strukturë, dhe ndryshon vetëm `tool`:
+
+- **pen / eraser**: shumë pika (vija e lirë);
+- **line / arrow / rect / ellipse**: vetëm **2 pika**, fillimi dhe fundi i tërheqjes. Forma llogaritet
+  nga këto dy pika gjatë vizatimit (p.sh. elipsi ka qendër në mes të tyre);
+- **text**: 1 pikë (këndi lart-majtas) dhe fusha `text`.
+
+Falë kësaj strukture, sinkronizimi, Undo/Redo dhe goma punojnë njësoj për të gjitha llojet.
 
 Çdo vijë (stroke) është një nyje më vete. Kështu mund të shtohet, ndryshohet ose fshihet
 një vijë pa prekur të tjerat. Kjo e bën të lehtë edhe Undo-n: fshihet vetëm nyja e asaj vije.
@@ -54,6 +64,14 @@ Te klientët e tjerë:
 
 **Ruajtja (persistence):** kur hap një dhomë, `onChildAdded` thirret një herë për **çdo vijë
 ekzistuese**. Prandaj e njëjta logjikë që merr vijat e reja ngarkon edhe historinë e tabelës.
+
+**Format** ndjekin të njëjtën rrjedhë. Në pointerdown krijohen me 2 pika të njëjta, dhe në
+pointermove ndryshon vetëm pika e dytë (me të njëjtin throttling 40 ms). Kështu të tjerët e shohin
+drejtkëndëshin të rritet live. Me **Shift** pika e dytë kufizohet: katror/rreth ose kënd me hapa 45°.
+
+**Teksti** shkruhet në një `<textarea>` që vendoset mbi kanvas në pozicionin e klikimit. Me Enter
+teksti ruhet me një `set()` të vetëm, dhe pastaj vizatohet në kanvas me `fillText`. Madhësia e
+fontit dhe lartësia e rreshtit janë të njëjta në editor dhe në kanvas, që teksti të mos lëvizë pasi ruhet.
 
 ## 5. Kanvasi
 
@@ -80,24 +98,36 @@ ekzistuese**. Prandaj e njëjta logjikë që merr vijat e reja ngarkon edhe hist
 - Çdo klient dëgjon `users/` me `onValue` dhe vizaton avatarët. Ngjyra e avatarit del nga
   `userId`, prandaj i njëjti person ka gjithmonë të njëjtën ngjyrë.
 
-## 7. Funksionet e tjera
+## 7. Kursorët live
 
-- **Undo:** gjen vijën e fundit me `userId` tënd dhe e fshin me `remove()`. Fshihet vetëm vija jote, jo e të tjerëve.
+- Kur lëviz mausin mbi tabelë, pozicioni (në koordinatat 1920×1080) shkruhet te
+  `cursors/{userId}`, **më së shumti një herë në 50 ms** (~20 herë në sekondë).
+- Të tjerët e dëgjojnë `cursors/` me `onValue` dhe vizatojnë një shigjetë me emrin dhe ngjyrën tënde.
+  Një tranzicion CSS prej 90 ms e lëmon lëvizjen mes dy përditësimeve.
+- Kur mausi del nga tabela, kursori fshihet. `onDisconnect().remove()` e fshin edhe kur mbyllet skeda.
+- Kursorët mbahen veçmas nga vijat, sepse ndryshojnë shumë shpesh dhe nuk duhet të ruhen.
+
+## 8. Funksionet e tjera
+
+- **Undo:** gjen elementin e fundit me `userId` tënd dhe e fshin me `remove()`. Fshihet vetëm i yti,
+  jo i të tjerëve. Elementi i fshirë ruhet në një **stack Redo** lokal.
+- **Redo:** merr elementin e fundit nga stack-u dhe e krijon përsëri me `push()`. Çdo vizatim i ri
+  e pastron stack-un, si në çdo editor.
 - **Clear board:** pas konfirmimit fshihet e gjithë nyja `strokes/`, dhe të gjithë marrin `onChildRemoved`.
   Shkruhet edhe `meta/lastClear`, që të tjerët të marrin njoftimin "X cleared the board".
 - **Export PNG:** vijat rivizatohen në një kanvas jashtë ekranit 1920×1080 me sfond të bardhë dhe shkarkohen.
 - **Identiteti:** `userId` i rastësishëm dhe emri ruhen në `localStorage`, pa login.
 
-## 8. Pse Firebase Realtime Database?
+## 9. Pse Firebase Realtime Database?
 
 - Sinkronizim në kohë reale "out of the box" përmes WebSocket, pa shkruar server.
 - Ngjarjet `onChildAdded/Changed/Removed` përputhen drejtpërdrejt me "vijë e re / vijë po zgjatet / vijë u fshi".
 - `onDisconnect()` zgjidh problemin e prezencës pa asnjë logjikë shtesë.
 - Kompromisi: siguria varet nga **Security Rules**, sepse klientët flasin direkt me databazën.
 
-## 9. Kufizimet dhe zgjerimet e mundshme
+## 10. Kufizimet dhe zgjerimet e mundshme
 
 - Nuk ka autentikim. Kushdo me kodin mund të vizatojë (zgjidhja: Firebase Auth + rregulla sipas `auth.uid`).
 - Gjatë një vije, i gjithë vargu i pikave dërgohet në çdo `update()`. Për vija shumë të gjata
   mund të dërgoheshin vetëm pikat e reja.
-- Zgjerime: format (drejtkëndësh, rreth), tekst, zoom/pan, Redo, shfaqja e kursorëve të të tjerëve.
+- Zgjerime: zoom/pan, zgjedhja dhe lëvizja e elementeve, ngjyrë mbushjeje për format, chat.

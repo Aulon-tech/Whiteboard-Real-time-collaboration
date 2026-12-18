@@ -1,5 +1,5 @@
-// Floating bottom toolbar: tools, colour swatches, stroke size and board actions.
-import { Download, Eraser, Pen, Trash2, Undo2 } from 'lucide-react';
+// Floating bottom toolbar: drawing tools, colour swatches and stroke size.
+import { ArrowUpRight, Circle, Eraser, Minus, Pen, Square, Type } from 'lucide-react';
 
 export const COLORS = [
   { value: '#1f2937', name: 'Black' },
@@ -12,10 +12,31 @@ export const COLORS = [
   { value: '#ec4899', name: 'Pink' },
 ];
 
+// Grouped so the toolbar can show a divider between drawing, shapes and text.
+export const TOOL_GROUPS = [
+  [
+    { id: 'pen', label: 'Pen', shortcut: 'P', Icon: Pen },
+    { id: 'eraser', label: 'Eraser', shortcut: 'E', Icon: Eraser },
+  ],
+  [
+    { id: 'line', label: 'Line', shortcut: 'L', Icon: Minus },
+    { id: 'arrow', label: 'Arrow', shortcut: 'A', Icon: ArrowUpRight },
+    { id: 'rect', label: 'Rectangle', shortcut: 'R', Icon: Square },
+    { id: 'ellipse', label: 'Ellipse', shortcut: 'O', Icon: Circle },
+  ],
+  [{ id: 'text', label: 'Text', shortcut: 'T', Icon: Type }],
+];
+
+/** Keyboard shortcut (lowercase key) → tool id, e.g. { p: 'pen', r: 'rect' }. */
+export const TOOL_SHORTCUTS = Object.fromEntries(
+  TOOL_GROUPS.flat().map((t) => [t.shortcut.toLowerCase(), t.id]),
+);
+
 export const MIN_SIZE = 2;
 export const MAX_SIZE = 30;
 
-function ToolButton({ label, shortcut, active, onClick, danger, children }) {
+/** Square icon button with a tooltip; `active` turns it into a toggle (aria-pressed). */
+export function ToolButton({ label, shortcut, active, onClick, danger, tooltipPos, children }) {
   const tip = shortcut ? `${label} (${shortcut})` : label;
   return (
     <button
@@ -25,39 +46,40 @@ function ToolButton({ label, shortcut, active, onClick, danger, children }) {
       aria-label={tip}
       aria-pressed={active === undefined ? undefined : active}
       data-tooltip={tip}
+      data-tooltip-pos={tooltipPos}
     >
       {children}
     </button>
   );
 }
 
-export default function Toolbar({
-  tool,
-  onToolChange,
-  color,
-  onColorChange,
-  size,
-  onSizeChange,
-  onUndo,
-  onClear,
-  onExport,
-}) {
+export default function Toolbar({ tool, onToolChange, color, onColorChange, size, onSizeChange }) {
   const isEraser = tool === 'eraser';
 
   return (
     <div className="toolbar glass" role="toolbar" aria-label="Drawing tools">
-      <div className="toolbar-group">
-        <ToolButton label="Pen" shortcut="P" active={tool === 'pen'} onClick={() => onToolChange('pen')}>
-          <Pen size={18} />
-        </ToolButton>
-        <ToolButton label="Eraser" shortcut="E" active={isEraser} onClick={() => onToolChange('eraser')}>
-          <Eraser size={18} />
-        </ToolButton>
-      </div>
+      {TOOL_GROUPS.map((group, i) => (
+        <div key={group[0].id} className="toolbar-group-wrap">
+          {i > 0 && <span className="toolbar-divider" aria-hidden="true" />}
+          <div className="toolbar-group">
+            {group.map(({ id, label, shortcut, Icon }) => (
+              <ToolButton
+                key={id}
+                label={label}
+                shortcut={shortcut}
+                active={tool === id}
+                onClick={() => onToolChange(id)}
+              >
+                <Icon size={18} />
+              </ToolButton>
+            ))}
+          </div>
+        </div>
+      ))}
 
       <span className="toolbar-divider" aria-hidden="true" />
 
-      <div className="toolbar-group swatches" role="radiogroup" aria-label="Stroke colour">
+      <div className="toolbar-group swatches" role="radiogroup" aria-label="Colour">
         {COLORS.map((c) => {
           const selected = color === c.value && !isEraser;
           return (
@@ -72,7 +94,7 @@ export default function Toolbar({
               style={{ '--swatch': c.value }}
               onClick={() => {
                 onColorChange(c.value);
-                onToolChange('pen'); // picking a colour switches back to the pen
+                if (isEraser) onToolChange('pen'); // a colour makes no sense for the eraser
               }}
             />
           );
@@ -101,27 +123,13 @@ export default function Toolbar({
           step={1}
           value={size}
           onChange={(e) => onSizeChange(Number(e.target.value))}
-          aria-label="Stroke size"
+          aria-label={tool === 'text' ? 'Text size' : 'Stroke size'}
           aria-valuetext={`${size} pixels`}
           style={{ '--fill': `${((size - MIN_SIZE) / (MAX_SIZE - MIN_SIZE)) * 100}%` }}
         />
         <span className="size-value" aria-hidden="true">
           {size}
         </span>
-      </div>
-
-      <span className="toolbar-divider" aria-hidden="true" />
-
-      <div className="toolbar-group">
-        <ToolButton label="Undo" shortcut="Ctrl+Z" onClick={onUndo}>
-          <Undo2 size={18} />
-        </ToolButton>
-        <ToolButton label="Export PNG" onClick={onExport}>
-          <Download size={18} />
-        </ToolButton>
-        <ToolButton label="Clear board" onClick={onClear} danger>
-          <Trash2 size={18} />
-        </ToolButton>
       </div>
     </div>
   );

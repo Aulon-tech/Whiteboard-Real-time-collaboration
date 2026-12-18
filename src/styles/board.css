@@ -43,16 +43,21 @@
 }
 
 .brand {
-  padding: 0 var(--space-3) 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-2) 0 4px;
+  border-radius: 10px;
   color: var(--text);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: -0.01em;
-  transition: box-shadow var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--ease);
 }
 
 .brand:hover {
-  box-shadow: var(--shadow-lg);
+  background: var(--surface-hover);
 }
 
 .brand-mark {
@@ -181,6 +186,7 @@
 
 .canvas-surface {
   position: relative;
+  cursor: crosshair; /* shapes */
   flex-shrink: 0;
   background: #fff;
   border-radius: var(--radius);
@@ -188,9 +194,17 @@
   box-shadow: var(--shadow);
   overflow: hidden;
   touch-action: none; /* we handle every touch/pen gesture ourselves */
-  cursor: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.canvas-surface.tool-pen,
+.canvas-surface.tool-eraser {
+  cursor: none; /* replaced by the brush-size circle */
+}
+
+.canvas-surface.tool-text {
+  cursor: text;
 }
 
 .canvas-layer {
@@ -303,6 +317,13 @@
   padding: var(--space-2);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
+}
+
+.toolbar-group-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .toolbar-group {
@@ -482,6 +503,84 @@
   border-radius: 4px;
 }
 
+/* ---------- Undo / redo pill (bottom left) ---------- */
+.history-controls {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 20;
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Not enough room beside the centred toolbar: stack undo/redo above it on the left */
+@media (max-width: 1100px) {
+  .history-controls {
+    left: var(--space-3);
+    bottom: 84px;
+    padding: var(--space-1);
+  }
+
+  .canvas-viewport {
+    bottom: 140px;
+  }
+}
+
+/* ---------- Live cursors of other users ---------- */
+.remote-cursors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.remote-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 90ms linear; /* smooths the ~20 updates per second */
+  will-change: transform;
+  animation: fade-in 160ms var(--ease) both;
+}
+
+.remote-cursor-arrow {
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.25));
+}
+
+.remote-cursor-label {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Text editor (shown while typing with the Text tool) ---------- */
+.text-editor {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: 1.5px dashed var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+  white-space: pre;
+  cursor: text;
+}
+
 /* ---------- Toasts ---------- */
 .toast-region {
   position: fixed;
@@ -618,6 +717,17 @@
 
   .canvas-viewport {
     inset: 72px var(--space-2) 92px;
+  }
+
+  /* Undo/redo sits just above the toolbar on small screens */
+  .history-controls {
+    left: var(--space-3);
+    bottom: 84px;
+    padding: var(--space-1);
+  }
+
+  .toast-region {
+    bottom: 148px;
   }
 
   /* Toolbar becomes a horizontally scrollable strip */

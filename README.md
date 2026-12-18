@@ -3,10 +3,16 @@
 Një tabelë e bardhë (whiteboard) ku disa persona vizatojnë njëkohësisht në kohë reale.
 Ndërtuar me **React + Vite** dhe **Firebase Realtime Database** (pa backend tjetër).
 
-**Funksionet:** stilolaps dhe gomë, 8 ngjyra, madhësi e vijës 2–30 px, zhbërje (Undo) e vijës
-së fundit tënde (Ctrl+Z), fshirje e tabelës për të gjithë (me konfirmim), lidhje ftese
-("Copy link"), lista e përdoruesve online, eksport si PNG, shfaqje e vijave live ndërsa
-vizatohen dhe ruajtje e tabelës (kur e hap prapë, vizatimet janë aty).
+**Funksionet:**
+
+- stilolaps dhe gomë, 8 ngjyra, madhësi 2–30 px;
+- **forma**: vijë, shigjetë, drejtkëndësh, elips (me Shift: katror, rreth ose kënde 45°);
+- **tekst** direkt në tabelë;
+- **Undo / Redo** për veprimet e tua (Ctrl+Z, Ctrl+Y);
+- **kursorët live** të përdoruesve të tjerë, me emër dhe ngjyrë;
+- fshirje e tabelës për të gjithë (me konfirmim), lidhje ftese ("Copy link");
+- lista e përdoruesve online dhe eksport si PNG;
+- vizatimet shfaqen live ndërsa vizatohen dhe tabela ruhet (kur e hap prapë, vizatimet janë aty).
 
 > Si funksionon aplikacioni (arkitektura, rrjedha e të dhënave, sinkronizimi në kohë reale) e ke
 > të shpjeguar në [PREZANTIMI.md](PREZANTIMI.md).
@@ -57,14 +63,21 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
           ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
           "$strokeId": {
             ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
-            "tool": { ".validate": "newData.val() === 'pen' || newData.val() === 'eraser'" },
-            "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" }
+            "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser|line|arrow|rect|ellipse|text)$/)" },
+            "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" },
+            "text": { ".validate": "newData.isString() && newData.val().length <= 500" }
           }
         },
         "users": {
           "$userId": {
             ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
             ".validate": "!newData.exists() || newData.hasChildren(['name', 'color'])"
+          }
+        },
+        "cursors": {
+          "$userId": {
+            ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
           }
         },
         "meta": {
@@ -148,9 +161,11 @@ Hapat:
 3. Në dritaren 2 ngjite lidhjen, ose shkruaj kodin te **Join**, dhe zgjidh një emër tjetër.
    Në dritaren 1 del *"Emri joined"* dhe avatari i ri shfaqet lart djathtas.
 4. Vizato në njërën dritare: vija shfaqet në tjetrën **ndërsa po e vizaton**, jo vetëm kur e lëshon mausin.
-5. Provo gomën (`E`), Undo (`Ctrl+Z`), **Clear board** (fshihet te të dy) dhe eksportin PNG.
-6. Mbylle dhe rihape dhomën: vizatimet janë ende aty, sepse ruhen në Firebase.
-7. Mbyll njërën dritare: pas pak sekondash avatari i saj zhduket nga lista (`onDisconnect`).
+5. Lëviz mausin: në dritaren tjetër duket kursori yt me emrin tënd.
+6. Provo format (`R`, `O`, `L`, `A`), tekstin (`T`), gomën (`E`), Undo/Redo (`Ctrl+Z` / `Ctrl+Y`),
+   **Clear board** (fshihet te të dy) dhe eksportin PNG.
+7. Mbylle dhe rihape dhomën: vizatimet janë ende aty, sepse ruhen në Firebase.
+8. Mbyll njërën dritare: pas pak sekondash avatari i saj zhduket nga lista (`onDisconnect`).
 
 Testimi në telefon: `npm run dev -- --host` dhe hap adresën *Network* që shfaq Vite.
 
@@ -158,11 +173,15 @@ Testimi në telefon: `npm run dev -- --host` dhe hap adresën *Network* që shfa
 
 ## Shkurtoret
 
-| Tasti              | Veprimi                       |
-| ------------------ | ----------------------------- |
-| `P`                | Stilolaps                     |
-| `E`                | Gomë                          |
-| `Ctrl+Z` / `Cmd+Z` | Zhbëj vijën tënde të fundit   |
+| Tasti                         | Veprimi                                           |
+| ----------------------------- | ------------------------------------------------- |
+| `P` / `E`                     | Stilolaps / Gomë                                  |
+| `L` / `A`                     | Vijë / Shigjetë                                   |
+| `R` / `O`                     | Drejtkëndësh / Elips                              |
+| `T`                           | Tekst (Enter ruan, Shift+Enter rresht i ri, Esc anulon) |
+| `Shift` gjatë tërheqjes        | Katror, rreth ose vijë me kënd 45°               |
+| `Ctrl+Z`                      | Zhbëj (Undo) veprimin tënd të fundit              |
+| `Ctrl+Y` / `Ctrl+Shift+Z`     | Ribëj (Redo)                                      |
 
 ---
 
@@ -181,16 +200,18 @@ Testimi në telefon: `npm run dev -- --host` dhe hap adresën *Network* që shfa
     │   └── Board.jsx        # lidh kanvasin, shiritat, sinkronizimin dhe praninë
     ├── components/
     │   ├── Canvas.jsx       # dy shtresa kanvasi, Pointer Events, shkallëzim, kursori
-    │   ├── Toolbar.jsx      # mjetet, ngjyrat, madhësia, veprimet
-    │   ├── TopBar.jsx       # logo, kodi i dhomës, Copy link, avatarët
+    │   ├── Toolbar.jsx      # mjetet, format, teksti, ngjyrat, madhësia
+    │   ├── TopBar.jsx       # logo, eksporti, fshirja, kodi i dhomës, Copy link, avatarët
+    │   ├── RemoteCursors.jsx # kursorët live të të tjerëve
     │   ├── UserAvatars.jsx  # avatarët me inicialet
     │   ├── Modal.jsx        # dialogu i aksesueshëm (konfirmimi, emri)
     │   └── Toast.jsx        # njoftimet e shkurtra
     ├── hooks/
     │   ├── useBoard.js      # sinkronizimi i vijave me Firebase
-    │   └── usePresence.js   # përdoruesit online + onDisconnect
+    │   ├── usePresence.js   # përdoruesit online + onDisconnect
+    │   └── useCursors.js    # kursorët live (pozicioni i mausit, throttled)
     ├── utils/
-    │   ├── draw.js          # vizatimi i vijave, rrjeti me pika, eksporti PNG
+    │   ├── draw.js          # vizatimi i vijave, formave e tekstit, rrjeti me pika, eksporti PNG
     │   └── id.js            # ID-të, localStorage, ngjyrat, inicialet
     └── styles/              # global.css, home.css, board.css
 ```
@@ -201,9 +222,13 @@ Testimi në telefon: `npm run dev -- --host` dhe hap adresën *Network* që shfa
 boards/
   {roomId}/
     strokes/
-      {strokeId}: { userId, tool: "pen" | "eraser", color, size, points: [{x, y}], createdAt }
+      {strokeId}: { userId, tool, color, size, points: [{x, y}], createdAt, text? }
+                   # tool: pen | eraser | line | arrow | rect | ellipse | text
+                   # format kanë 2 pika (fillimi, fundi); teksti 1 pikë + fushën "text"
     users/
       {userId}:   { name, color, joinedAt }
+    cursors/
+      {userId}:   { x, y, name, color }     # pozicioni live i mausit
     meta/
       lastClear:  { userId, name, at }   # që të tjerët të marrin njoftimin "X cleared the board"
 ```
@@ -212,7 +237,8 @@ boards/
 
 - **Shiriti "Local mode" nuk zhduket:** `.env` mungon, është në dosjen e gabuar (duhet në rrënjë,
   pranë `package.json`), ose serveri nuk është rinisur pas ndryshimit.
-- **`PERMISSION_DENIED` në konsolë:** rregullat nuk janë publikuar, ose *test mode* ka skaduar.
-  Shih hapin 3.
+- **`PERMISSION_DENIED` në konsolë, ose format, teksti dhe kursorët nuk sinkronizohen:** rregullat
+  nuk janë publikuar, janë versioni i vjetër, ose *test mode* ka skaduar. Ngjit rregullat e hapit 3
+  dhe kliko **Publish**.
 - **Nuk sinkronizohet:** kontrollo që `VITE_FIREBASE_DATABASE_URL` përputhet saktë me URL-në te skeda Data.
 - **Të dy dritaret duken si i njëjti përdorues:** përdor Incognito ose një shfletues tjetër (hapi 6).

@@ -1,10 +1,11 @@
-// Top bar: logo on the left; room code, copy-link button and online avatars on the right.
+// Top bar: logo + board actions on the left; room code, copy link and avatars on the right.
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Link2, PenTool } from 'lucide-react';
+import { Check, Download, Link2, PenTool, Trash2 } from 'lucide-react';
 import UserAvatars from './UserAvatars.jsx';
+import { ToolButton } from './Toolbar.jsx';
 
-export default function TopBar({ roomId, users, currentUserId, onCopyLink }) {
+export default function TopBar({ roomId, users, currentUserId, onCopyLink, onExport, onClear }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
 
@@ -19,12 +20,21 @@ export default function TopBar({ roomId, users, currentUserId, onCopyLink }) {
 
   return (
     <header className="topbar">
-      <Link to="/" className="topbar-section glass brand" aria-label="Whiteboard home">
-        <span className="brand-mark" aria-hidden="true">
-          <PenTool size={16} strokeWidth={2.5} />
-        </span>
-        <span className="brand-name">Whiteboard</span>
-      </Link>
+      <div className="topbar-section glass">
+        <Link to="/" className="brand" aria-label="Whiteboard home">
+          <span className="brand-mark" aria-hidden="true">
+            <PenTool size={16} strokeWidth={2.5} />
+          </span>
+          <span className="brand-name">Whiteboard</span>
+        </Link>
+        <span className="topbar-divider" aria-hidden="true" />
+        <ToolButton label="Export PNG" onClick={onExport} tooltipPos="bottom">
+          <Download size={18} />
+        </ToolButton>
+        <ToolButton label="Clear board" onClick={onClear} danger tooltipPos="bottom">
+          <Trash2 size={18} />
+        </ToolButton>
+      </div>
 
       <div className="topbar-section glass">
         <span className="room-code" aria-label={`Room code ${roomId.split('').join(' ')}`}>
