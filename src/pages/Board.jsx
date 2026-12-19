@@ -1,6 +1,6 @@
 // Whiteboard screen: wires the canvas, toolbars, Firebase sync, presence and cursors together.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Redo2, Undo2, WifiOff } from 'lucide-react';
 import Canvas from '../components/Canvas.jsx';
 import Toolbar, { COLORS, TOOL_SHORTCUTS, ToolButton } from '../components/Toolbar.jsx';
@@ -17,11 +17,14 @@ import { colorFromId, getStoredName, getUserId, isValidRoomId, setStoredName } f
 
 export default function Board() {
   const { roomId = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const inviteKey = searchParams.get('invite');
   const normalized = roomId.toUpperCase();
-  if (!isValidRoomId(normalized)) return <Navigate to="/" replace />;
-  if (normalized !== roomId) return <Navigate to={`/board/${normalized}`} replace />;
+  if (!isValidRoomId(normalized) || (inviteKey && !/^[a-f0-9]{32}$/.test(inviteKey))) return <Navigate to="/" replace />;
+  if (normalized !== roomId) return <Navigate to={`/board/${normalized}${inviteKey ? `?invite=${inviteKey}` : ''}`} replace />;
   // key → switching rooms fully resets every hook and listener.
-  return <BoardRoom key={normalized} roomId={normalized} />;
+  const roomKey = inviteKey || normalized;
+  return <BoardRoom key={roomKey} roomId={normalized} roomKey={roomKey} inviteKey={inviteKey} />;
 }
 
 async function copyText(text) {
@@ -41,7 +44,7 @@ async function copyText(text) {
   }
 }
 
-function BoardRoom({ roomId }) {
+function BoardRoom({ roomId, roomKey, inviteKey }) {
   const toast = useToast();
   const navigate = useNavigate();
   const userId = useMemo(getUserId, []);
@@ -54,17 +57,17 @@ function BoardRoom({ roomId }) {
   const [size, setSize] = useState(6);
   const [confirmClear, setConfirmClear] = useState(false);
 
-  const board = useBoard(roomId, {
+  const board = useBoard(roomKey, {
     userId,
     userName: name,
     onRemoteClear: (who) => toast(`${who} cleared the board`, { type: 'clear' }),
   });
 
   const user = useMemo(() => ({ id: userId, name, color: userColor }), [userId, name, userColor]);
-  const users = usePresence(roomId, user, {
+  const users = usePresence(roomKey, user, {
     onUserJoined: (u) => toast(`${u.name} joined`, { type: 'join' }),
   });
-  const { cursors, moveCursor, hideCursor } = useCursors(roomId, user);
+  const { cursors, moveCursor, hideCursor } = useCursors(roomKey, user);
   const connected = useConnectionStatus();
 
   useEffect(() => {
@@ -80,9 +83,9 @@ function BoardRoom({ roomId }) {
   }, [board, toast]);
 
   const handleCopyLink = useCallback(async () => {
-    await copyText(`${window.location.origin}/board/${roomId}`);
+    await copyText(`${window.location.origin}/board/${roomId}${inviteKey ? `?invite=${inviteKey}` : ''}`);
     toast('Link copied', { type: 'success' });
-  }, [roomId, toast]);
+  }, [roomId, inviteKey, toast]);
 
   const handleExport = useCallback(async () => {
     try {
@@ -189,6 +192,7 @@ function BoardRoom({ roomId }) {
     <div className="board-page">
       <TopBar
         roomId={roomId}
+        isInviteOnly={Boolean(inviteKey)}
         users={users}
         currentUserId={userId}
         onCopyLink={handleCopyLink}

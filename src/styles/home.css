@@ -156,3 +156,20 @@
     font-size: 24px;
   }
 }
+
+.invite-room-btn {
+  margin-top: -4px;
+}
+
+.invite-room-help {
+  margin-top: -10px;
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .home { justify-content: flex-start; padding-top: 28px; padding-bottom: 28px; }
+}
+
+.home { overflow-x: hidden; overflow-y: auto; }

@@ -1,8 +1,10 @@
 // Landing page: pick a display name, create a new board or join one by code/link.
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Plus, PenTool } from 'lucide-react';
+import { isFirebaseConfigured } from '../firebase.js';
+import { ArrowRight, LockKeyhole, Plus, PenTool } from 'lucide-react';
 import {
+  createInviteKey,
   createRoomId,
   getStoredName,
   isValidRoomId,
@@ -34,14 +36,32 @@ export default function Home() {
     if (ensureName()) navigate(`/board/${createRoomId()}`);
   };
 
+  const handleCreateInviteOnly = () => {
+    if (!ensureName()) return;
+    const roomId = createRoomId();
+    const inviteKey = createInviteKey();
+    navigate('/board/' + roomId + '?invite=' + inviteKey);
+  };
+
   const handleJoin = (event) => {
     event.preventDefault();
-    const roomId = normalizeRoomCode(code);
-    if (!isValidRoomId(roomId)) {
-      setCodeError('A room code has 6 letters or numbers.');
+    let roomId = normalizeRoomCode(code);
+    let inviteKey = null;
+    try {
+      const pastedLink = new URL(code);
+      const match = pastedLink.pathname.match(/\/board\/([A-Za-z0-9]+)/);
+      if (match) {
+        roomId = match[1].toUpperCase();
+        inviteKey = pastedLink.searchParams.get('invite');
+      }
+    } catch {
+      // Plain room code; keep the current join flow.
+    }
+    if (!isValidRoomId(roomId) || (inviteKey && !/^[a-f0-9]{32}$/.test(inviteKey))) {
+      setCodeError('Enter a valid 6-character room code or paste the full invite link.');
       return;
     }
-    if (ensureName()) navigate(`/board/${roomId}`);
+    if (ensureName()) navigate('/board/' + roomId + (inviteKey ? '?invite=' + inviteKey : ''));
   };
 
   return (
@@ -91,6 +111,12 @@ export default function Home() {
           Create new board
         </button>
 
+        <button type="button" className="btn btn-secondary btn-lg btn-block invite-room-btn" onClick={handleCreateInviteOnly} disabled={!isFirebaseConfigured}>
+          <LockKeyhole size={18} aria-hidden="true" />
+          Create invite-only board
+        </button>
+        <p className="invite-room-help">{isFirebaseConfigured ? 'Only people with the invite link can open this board. Existing room codes still work as before.' : 'Configure Firebase first to create a room that can be shared by invite link.'}</p>
+
         <div className="divider" role="separator">
           <span>or join an existing board</span>
         </div>
@@ -103,7 +129,7 @@ export default function Home() {
             id="room-code"
             className={`input input-code${codeError ? ' has-error' : ''}`}
             type="text"
-            placeholder="Room code"
+            placeholder="Room code or invite link"
             autoComplete="off"
             spellCheck={false}
             value={code}

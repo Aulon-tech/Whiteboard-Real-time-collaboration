@@ -10,10 +10,11 @@ Ndërtuar me **React + Vite** dhe **Firebase Realtime Database** (pa backend tje
 - **tekst** direkt në tabelë;
 - **Undo / Redo** për veprimet e tua (Ctrl+Z, Ctrl+Y);
 - **kursorët live** të përdoruesve të tjerë, me emër dhe ngjyrë;
-- fshirje e tabelës për të gjithë (me konfirmim), lidhje ftese ("Copy link");
+- fshirje e tabelës për të gjithë (me konfirmim), lidhje ftese ("Copy link") dhe dhoma vetëm me ftesë;
 - lista e përdoruesve online dhe eksport si PNG;
 - vizatimet shfaqen live ndërsa vizatohen dhe tabela ruhet (kur e hap prapë, vizatimet janë aty);
 - kopje rezervë JSON: shkarko/importo vizatimet pa e fshirë përmbajtjen aktuale;
+- zmadhim dhe lëvizje në kanavacë, me kontrolle për maus dhe prekje;
 - njoftim kur bie lidhja; Realtime Database i dërgon ndryshimet në pritje pasi lidhja rikthehet (përderisa skeda mbetet hapur).
 
 > Si funksionon aplikacioni (arkitektura, rrjedha e të dhënave, sinkronizimi në kohë reale) e ke
@@ -51,11 +52,15 @@ Ndërtuar me **React + Vite** dhe **Firebase Realtime Database** (pa backend tje
 
 Aplikacioni i identifikon përdoruesit në Firebase automatikisht pa kërkuar regjistrim. Kjo bën që rregullat e databazës të refuzojnë klientët e paautentikuar. Kodi i dhomës prapë shërben si ftesë; kushdo që e merr lidhjen mund të hyjë.
 
-### 4. Rregullat e databazës (Rules)
+### 4. Dhomë vetëm me ftesë
+
+Në faqen kryesore zgjidh **Create invite-only board**. Ajo hap një tabelë me link ftese sekret. Dhomat e zakonshme vazhdojnë të hapen me kodin ekzistues; dhomat vetëm me ftesë kërkojnë linkun e plotë. Kushdo që e merr linkun mund ta përcjellë, prandaj mos e posto publikisht. Për të ndarë qasjen, shtyp **Copy link** dhe dërgoje linkun e plotë.
+
+### 5. Rregullat e databazës (Rules)
 
 *Test mode* lejon çdo lexim e shkrim, por skadon pas 30 ditësh. Për këtë projekt përdor
 rregullat nga skedari [`database.rules.json`](database.rules.json). Ato lejojnë vetëm
-nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
+nyjet e tabelave me kod publik 6-shkronjësh ose me çelës privat të ftesës 32-shifror dhe kontrollojnë formën e vijave:
 
 1. Te **Realtime Database → Rules**, fshi përmbajtjen ekzistuese.
 2. Ngjit këtë:
@@ -67,9 +72,9 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
     ".write": false,
     "boards": {
       "$roomId": {
-        ".read": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+        ".read": "auth != null && $roomId.matches(/^([A-Z0-9]{6}|[a-f0-9]{32})$/)",
         "strokes": {
-          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+          ".write": "auth != null && $roomId.matches(/^([A-Z0-9]{6}|[a-f0-9]{32})$/)",
           "$strokeId": {
             ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
             "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser|line|arrow|rect|ellipse|text)$/)" },
@@ -79,18 +84,18 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
         },
         "users": {
           "$userId": {
-            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^([A-Z0-9]{6}|[a-f0-9]{32})$/)",
             ".validate": "!newData.exists() || newData.hasChildren(['name', 'color'])"
           }
         },
         "cursors": {
           "$userId": {
-            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^([A-Z0-9]{6}|[a-f0-9]{32})$/)",
             ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
           }
         },
         "meta": {
-          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)"
+          ".write": "auth != null && $roomId.matches(/^([A-Z0-9]{6}|[a-f0-9]{32})$/)"
         }
       }
     }
@@ -100,7 +105,7 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
 
 5. Kliko **Publish**.
 
-### 5. Regjistro një Web App dhe plotëso `.env`
+### 6. Regjistro një Web App dhe plotëso `.env`
 
 1. Kliko ikonën ⚙️ pranë **Project Overview → Project settings**.
 2. Te **Your apps** kliko ikonën **Web** (`</>`), jepi një emër (p.sh. `whiteboard-web`) dhe kliko
@@ -129,13 +134,19 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
 > Pa `.env` aplikacioni hapet në **Local mode**: mund të vizatosh, por asgjë nuk sinkronizohet.
 > Një shirit i verdhë sipër tabelës ta kujton këtë.
 
-### 6. Backup i tabelës
+### 7. Backup i tabelës
 
 - **Download JSON backup** shkarkon vizatimet e dhomës në skedar JSON.
 - **Import JSON backup** shton vizatimet nga një kopje rezervë në tabelën aktuale; nuk e fshin përmbajtjen ekzistuese.
 - Importi pranon kopje të këtij aplikacioni deri në 5 MB.
 
-### 7. Instalo dhe nise
+### 8. Zmadhimi, lëvizja dhe telefoni
+
+- **+ / −** zmadhojnë ose zvogëlojnë tabelën; **Reset view** kthen madhësinë dhe pozicionin fillestar.
+- Zgjidh ikonën e dorës dhe tërhiq për ta lëvizur tabelën. Në kompjuter mund ta zmadhosh edhe me rrotën e mausit.
+- Në telefon veglat kanë zona më të mëdha për prekje; aktivizo dorën para se ta tërheqësh tabelën.
+
+### 9. Instalo dhe nise
 
 ```powershell
 npm install
@@ -157,7 +168,7 @@ npm run build
 npm run preview
 ```
 
-### 8. Testo me dy dritare
+### 10. Testo me dy dritare
 
 ID-ja e përdoruesit ruhet në `localStorage`, që ndahet mes të gjitha dritareve normale të të njëjtit shfletues.
 Prandaj, që të duken si **dy persona të ndryshëm**, përdor:
@@ -251,7 +262,7 @@ boards/
 - Shiriti "Reconnecting" shfaqet pas humbjes së lidhjes; ndryshimet në pritje dërgohen kur Firebase lidhet përsëri, përderisa skeda mbetet hapur.
 - Gabimi i hyrjes në Firebase: kontrollo që ofruesi **Anonymous** është aktivizuar te **Authentication → Sign-in method**.
 - **`PERMISSION_DENIED` në konsolë, ose format, teksti dhe kursorët nuk sinkronizohen:** rregullat
-  nuk janë publikuar, janë versioni i vjetër, ose *test mode* ka skaduar. Ngjit rregullat e hapit 4
+  nuk janë publikuar, janë versioni i vjetër, ose *test mode* ka skaduar. Ngjit rregullat e hapit 5
   dhe kliko **Publish**.
 - **Nuk sinkronizohet:** kontrollo që `VITE_FIREBASE_DATABASE_URL` përputhet saktë me URL-në te skeda Data.
 - **Të dy dritaret duken si i njëjti përdorues:** përdor Incognito ose një shfletues tjetër (hapi 6).

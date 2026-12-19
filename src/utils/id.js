@@ -16,6 +16,11 @@ export function createRoomId() {
   return randomString(6, ROOM_ALPHABET);
 }
 
+/** Long unguessable database key for invite-only rooms. */
+export function createInviteKey() {
+  return randomString(32, '0123456789abcdef');
+}
+
 /** Room codes are exactly 6 uppercase letters/digits (also safe as Firebase keys). */
 export function isValidRoomId(id) {
   return /^[A-Z0-9]{6}$/.test(id);

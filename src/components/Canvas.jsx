@@ -14,6 +14,7 @@ import {
   textFont,
   textFontSize,
 } from '../utils/draw.js';
+import { Hand, Maximize2, Minus, Plus } from 'lucide-react';
 import RemoteCursors from './RemoteCursors.jsx';
 
 const MIN_POINT_DISTANCE = 1.5; // in board pixels; skips points that add nothing
@@ -51,10 +52,13 @@ export default function Canvas({ board, tool, color, size, cursors, onCursorMove
   const textareaRef = useRef(null);
   const frameRef = useRef(0);
   const pointerIdRef = useRef(null);
+  const panStartRef = useRef(null);
   const lastPointRef = useRef(null);
   const shapeStartRef = useRef(null);
   const draftRef = useRef(null);
   const [view, setView] = useState({ width: 0, height: 0, scale: 1, dpr: 1 });
+  const [camera, setCamera] = useState({ zoom: 1, x: 0, y: 0 });
+  const [panMode, setPanMode] = useState(false);
   const [draft, setDraft] = useState(null); // text being typed: { x, y, value } in board space
 
   // --- Fit the 16:9 board into the available space -----------------------------------
@@ -170,31 +174,32 @@ export default function Canvas({ board, tool, color, size, cursors, onCursorMove
       cursor.style.opacity = '0';
       return;
     }
-    cursor.style.transform = `translate(${event.clientX - rect.left}px, ${event.clientY - rect.top}px) translate(-50%, -50%)`;
+    cursor.style.transform = `translate(${(event.clientX - rect.left) / camera.zoom}px, ${(event.clientY - rect.top) / camera.zoom}px) translate(-50%, -50%)`;
     cursor.style.opacity = '1';
   };
 
   const handlePointerDown = (event) => {
-    if (event.target === textareaRef.current) return; // clicks inside the text editor
+    if (event.target === textareaRef.current) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (pointerIdRef.current !== null) return; // ignore a second finger
+    if (pointerIdRef.current !== null) return;
     event.preventDefault();
+
+    if (panMode) {
+      pointerIdRef.current = event.pointerId;
+      panStartRef.current = { x: event.clientX, y: event.clientY, cameraX: camera.x, cameraY: camera.y };
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* keep pan working without capture */ }
+      return;
+    }
 
     const rect = event.currentTarget.getBoundingClientRect();
     const point = toBoardPoint(event, rect);
-
     if (tool === 'text') {
-      // First click opens the editor; clicking elsewhere while typing saves the text.
       if (draftRef.current) commitText();
       else updateDraft({ x: point.x, y: point.y, value: '' });
       return;
     }
 
-    try {
-      event.currentTarget.setPointerCapture(event.pointerId); // keep receiving moves outside the board
-    } catch {
-      // capture can fail for pointers the browser no longer tracks; drawing still works
-    }
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* drawing still works without capture */ }
     pointerIdRef.current = event.pointerId;
     lastPointRef.current = point;
     shapeStartRef.current = SHAPE_TOOLS.has(tool) ? point : null;
@@ -208,14 +213,15 @@ export default function Canvas({ board, tool, color, size, cursors, onCursorMove
     const current = toBoardPoint(event, rect);
     onCursorMove?.(current);
     if (event.pointerId !== pointerIdRef.current) return;
-
-    // Shapes only need the latest position.
+    if (panStartRef.current) {
+      const start = panStartRef.current;
+      setCamera((currentCamera) => ({ ...currentCamera, x: start.cameraX + event.clientX - start.x, y: start.cameraY + event.clientY - start.y }));
+      return;
+    }
     if (shapeStartRef.current) {
       board.setShapeEnd(event.shiftKey ? constrainShape(tool, shapeStartRef.current, current) : current);
       return;
     }
-
-    // Coalesced events give every intermediate position the browser saw → smoother lines.
     const native = event.nativeEvent;
     const events = native.getCoalescedEvents?.().length ? native.getCoalescedEvents() : [native];
     const points = [];
@@ -234,7 +240,17 @@ export default function Canvas({ board, tool, color, size, cursors, onCursorMove
     pointerIdRef.current = null;
     lastPointRef.current = null;
     shapeStartRef.current = null;
+    if (panStartRef.current) {
+      panStartRef.current = null;
+      return;
+    }
     board.endStroke();
+  };
+
+  const zoomBy = (factor) => setCamera((current) => ({ ...current, zoom: Math.min(3, Math.max(0.5, Math.round(current.zoom * factor * 100) / 100)) }));
+  const handleWheel = (event) => {
+    event.preventDefault();
+    zoomBy(event.deltaY < 0 ? 1.1 : 0.9);
   };
 
   const handlePointerLeave = () => {
@@ -265,18 +281,25 @@ export default function Canvas({ board, tool, color, size, cursors, onCursorMove
   }
 
   return (
-    <div className="canvas-viewport" ref={viewportRef}>
+    <div className="canvas-viewport" ref={viewportRef} onWheel={handleWheel}>
+      <div className="canvas-view-controls glass" role="group" aria-label="Canvas zoom and movement">
+        <button type="button" className="canvas-view-button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.2)}><Minus size={18} /></button>
+        <span className="canvas-zoom-value" aria-live="polite">{Math.round(camera.zoom * 100)}%</span>
+        <button type="button" className="canvas-view-button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.2)}><Plus size={18} /></button>
+        <button type="button" className={'canvas-view-button' + (panMode ? ' is-active' : '')} aria-label={panMode ? 'Disable move canvas' : 'Move canvas'} title={panMode ? 'Turn off canvas movement' : 'Drag to move canvas'} aria-pressed={panMode} onClick={() => setPanMode((value) => !value)}><Hand size={18} /></button>
+        <button type="button" className="canvas-view-button" aria-label="Reset zoom and position" title="Reset view" onClick={() => setCamera({ zoom: 1, x: 0, y: 0 })}><Maximize2 size={17} /></button>
+      </div>
       <div
         ref={surfaceRef}
-        className={`canvas-surface tool-${tool}`}
-        style={{ width: view.width, height: view.height }}
+        className={`canvas-surface tool-${tool}${panMode ? ' is-panning' : ''}`}
+        style={{ width: view.width, height: view.height, transform: 'translate3d(' + camera.x + 'px, ' + camera.y + 'px, 0) scale(' + camera.zoom + ')', transformOrigin: 'center center' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishStroke}
         onPointerCancel={finishStroke}
         onPointerLeave={handlePointerLeave}
         role="img"
-        aria-label="Shared whiteboard. Draw with the mouse, pen or finger."
+        aria-label="Shared whiteboard. Draw with the mouse, pen or finger. Use the hand button to move the canvas and plus or minus to zoom."
       >
         <canvas ref={gridCanvasRef} className="canvas-layer" aria-hidden="true" />
         <canvas ref={strokeCanvasRef} className="canvas-layer" aria-hidden="true" />
