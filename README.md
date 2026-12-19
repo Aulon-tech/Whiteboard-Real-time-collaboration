@@ -12,7 +12,9 @@ Ndërtuar me **React + Vite** dhe **Firebase Realtime Database** (pa backend tje
 - **kursorët live** të përdoruesve të tjerë, me emër dhe ngjyrë;
 - fshirje e tabelës për të gjithë (me konfirmim), lidhje ftese ("Copy link");
 - lista e përdoruesve online dhe eksport si PNG;
-- vizatimet shfaqen live ndërsa vizatohen dhe tabela ruhet (kur e hap prapë, vizatimet janë aty).
+- vizatimet shfaqen live ndërsa vizatohen dhe tabela ruhet (kur e hap prapë, vizatimet janë aty);
+- kopje rezervë JSON: shkarko/importo vizatimet pa e fshirë përmbajtjen aktuale;
+- njoftim kur bie lidhja; Realtime Database i dërgon ndryshimet në pritje pasi lidhja rikthehet (përderisa skeda mbetet hapur).
 
 > Si funksionon aplikacioni (arkitektura, rrjedha e të dhënave, sinkronizimi në kohë reale) e ke
 > të shpjeguar në [PREZANTIMI.md](PREZANTIMI.md).
@@ -42,7 +44,14 @@ Ndërtuar me **React + Vite** dhe **Firebase Realtime Database** (pa backend tje
 4. Në skedën **Data** do të shohësh URL-në e databazës, p.sh.
    `https://whiteboard-uni-default-rtdb.europe-west1.firebasedatabase.app`. Do të të duhet më poshtë.
 
-### 3. Rregullat e databazës (Rules)
+### 3. Aktivizo Anonymous Authentication
+
+1. Në Firebase Console hap **Build → Authentication → Sign-in method**.
+2. Aktivizo ofruesin **Anonymous** dhe ruaje.
+
+Aplikacioni i identifikon përdoruesit në Firebase automatikisht pa kërkuar regjistrim. Kjo bën që rregullat e databazës të refuzojnë klientët e paautentikuar. Kodi i dhomës prapë shërben si ftesë; kushdo që e merr lidhjen mund të hyjë.
+
+### 4. Rregullat e databazës (Rules)
 
 *Test mode* lejon çdo lexim e shkrim, por skadon pas 30 ditësh. Për këtë projekt përdor
 rregullat nga skedari [`database.rules.json`](database.rules.json). Ato lejojnë vetëm
@@ -58,9 +67,9 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
     ".write": false,
     "boards": {
       "$roomId": {
-        ".read": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+        ".read": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
         "strokes": {
-          ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
           "$strokeId": {
             ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
             "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser|line|arrow|rect|ellipse|text)$/)" },
@@ -70,18 +79,18 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
         },
         "users": {
           "$userId": {
-            ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
             ".validate": "!newData.exists() || newData.hasChildren(['name', 'color'])"
           }
         },
         "cursors": {
           "$userId": {
-            ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
             ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
           }
         },
         "meta": {
-          ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)"
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)"
         }
       }
     }
@@ -89,13 +98,9 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
 }
 ```
 
-3. Kliko **Publish**.
+5. Kliko **Publish**.
 
-> Shënim: aplikacioni nuk ka login, prandaj kushdo që e di kodin e dhomës mund të vizatojë
-> aty. Për një projekt universitar kjo mjafton. Në produksion do të shtohej Firebase
-> Authentication dhe rregulla sipas `auth.uid`.
-
-### 4. Regjistro një Web App dhe plotëso `.env`
+### 5. Regjistro një Web App dhe plotëso `.env`
 
 1. Kliko ikonën ⚙️ pranë **Project Overview → Project settings**.
 2. Te **Your apps** kliko ikonën **Web** (`</>`), jepi një emër (p.sh. `whiteboard-web`) dhe kliko
@@ -124,7 +129,13 @@ nyjet `boards/{KODI}` me kod 6-shkronjësh dhe kontrollojnë formën e vijave:
 > Pa `.env` aplikacioni hapet në **Local mode**: mund të vizatosh, por asgjë nuk sinkronizohet.
 > Një shirit i verdhë sipër tabelës ta kujton këtë.
 
-### 5. Instalo dhe nise
+### 6. Backup i tabelës
+
+- **Download JSON backup** shkarkon vizatimet e dhomës në skedar JSON.
+- **Import JSON backup** shton vizatimet nga një kopje rezervë në tabelën aktuale; nuk e fshin përmbajtjen ekzistuese.
+- Importi pranon kopje të këtij aplikacioni deri në 5 MB.
+
+### 7. Instalo dhe nise
 
 ```powershell
 npm install
@@ -146,7 +157,7 @@ npm run build
 npm run preview
 ```
 
-### 6. Testo me dy dritare
+### 8. Testo me dy dritare
 
 ID-ja e përdoruesit ruhet në `localStorage`, që ndahet mes të gjitha dritareve normale të të njëjtit shfletues.
 Prandaj, që të duken si **dy persona të ndryshëm**, përdor:
@@ -237,8 +248,10 @@ boards/
 
 - **Shiriti "Local mode" nuk zhduket:** `.env` mungon, është në dosjen e gabuar (duhet në rrënjë,
   pranë `package.json`), ose serveri nuk është rinisur pas ndryshimit.
+- Shiriti "Reconnecting" shfaqet pas humbjes së lidhjes; ndryshimet në pritje dërgohen kur Firebase lidhet përsëri, përderisa skeda mbetet hapur.
+- Gabimi i hyrjes në Firebase: kontrollo që ofruesi **Anonymous** është aktivizuar te **Authentication → Sign-in method**.
 - **`PERMISSION_DENIED` në konsolë, ose format, teksti dhe kursorët nuk sinkronizohen:** rregullat
-  nuk janë publikuar, janë versioni i vjetër, ose *test mode* ka skaduar. Ngjit rregullat e hapit 3
+  nuk janë publikuar, janë versioni i vjetër, ose *test mode* ka skaduar. Ngjit rregullat e hapit 4
   dhe kliko **Publish**.
 - **Nuk sinkronizohet:** kontrollo që `VITE_FIREBASE_DATABASE_URL` përputhet saktë me URL-në te skeda Data.
 - **Të dy dritaret duken si i njëjti përdorues:** përdor Incognito ose një shfletues tjetër (hapi 6).

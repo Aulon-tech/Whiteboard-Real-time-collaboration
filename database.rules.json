@@ -4,9 +4,9 @@
     ".write": false,
     "boards": {
       "$roomId": {
-        ".read": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+        ".read": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
         "strokes": {
-          ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
           "$strokeId": {
             ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
             "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser|line|arrow|rect|ellipse|text)$/)" },
@@ -16,18 +16,18 @@
         },
         "users": {
           "$userId": {
-            ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
             ".validate": "!newData.exists() || newData.hasChildren(['name', 'color'])"
           }
         },
         "cursors": {
           "$userId": {
-            ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)",
+            ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
             ".validate": "!newData.exists() || (newData.child('x').isNumber() && newData.child('y').isNumber())"
           }
         },
         "meta": {
-          ".write": "$roomId.matches(/^[A-Z0-9]{6}$/)"
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)"
         }
       }
     }

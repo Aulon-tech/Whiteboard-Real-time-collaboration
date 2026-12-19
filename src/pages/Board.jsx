@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast.jsx';
 import { useBoard } from '../hooks/useBoard.js';
 import { usePresence } from '../hooks/usePresence.js';
 import { useCursors } from '../hooks/useCursors.js';
+import { useConnectionStatus } from '../hooks/useConnectionStatus.js';
 import { isFirebaseConfigured } from '../firebase.js';
 import { exportBoardPNG } from '../utils/draw.js';
 import { colorFromId, getStoredName, getUserId, isValidRoomId, setStoredName } from '../utils/id.js';
@@ -64,6 +65,7 @@ function BoardRoom({ roomId }) {
     onUserJoined: (u) => toast(`${u.name} joined`, { type: 'join' }),
   });
   const { cursors, moveCursor, hideCursor } = useCursors(roomId, user);
+  const connected = useConnectionStatus();
 
   useEffect(() => {
     document.title = `Board ${roomId} — Whiteboard`;
@@ -91,6 +93,55 @@ function BoardRoom({ roomId }) {
       toast('Export failed', { type: 'info' });
     }
   }, [board, roomId, toast]);
+
+  const handleBackup = useCallback(() => {
+    if (board.loading) {
+      toast('Wait for the board to finish loading before making a backup.', { type: 'info' });
+      return;
+    }
+    const backup = {
+      format: 'whiteboard-backup',
+      version: 1,
+      roomId,
+      exportedAt: new Date().toISOString(),
+      strokes: Array.from(board.strokesRef.current.values()),
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `whiteboard-${roomId}.json`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('JSON backup downloaded', { type: 'success' });
+  }, [board, roomId, toast]);
+
+  const handleImport = useCallback(async (file) => {
+    try {
+      if (board.loading) throw new Error('Wait for the board to finish loading before importing.');
+      if (file.size > 5 * 1024 * 1024) throw new Error('The backup file must be smaller than 5 MB.');
+      const data = JSON.parse(await file.text());
+      const validTools = new Set(['pen', 'eraser', 'line', 'arrow', 'rect', 'ellipse', 'text']);
+      if (data?.format !== 'whiteboard-backup' || data.version !== 1 || !Array.isArray(data.strokes) || data.strokes.length > 5000) {
+        throw new Error('This is not a supported whiteboard backup.');
+      }
+      const items = data.strokes.map((item) => {
+        const points = Array.isArray(item.points) ? item.points : [];
+        if (!validTools.has(item.tool) || !/^#[0-9a-f]{6}$/i.test(item.color) ||
+            !Number.isFinite(item.size) || item.size < 1 || item.size > 40 ||
+            points.length < 1 || points.length > 10000 ||
+            points.some((point) => !Number.isFinite(point.x) || !Number.isFinite(point.y)) ||
+            (item.tool === 'text' && (typeof item.text !== 'string' || item.text.length > 500))) {
+          throw new Error('The backup contains invalid drawing data.');
+        }
+        return { tool: item.tool, color: item.color, size: item.size, points, ...(item.tool === 'text' ? { text: item.text } : {}) };
+      });
+      items.forEach((item) => board.addItem(item));
+      toast(`Imported ${items.length} drawings (added to this board)`, { type: 'success' });
+    } catch (error) {
+      toast(error.message || 'Could not import this backup', { type: 'info' });
+    }
+  }, [board, toast]);
 
   const handleClear = () => {
     board.clear();
@@ -142,17 +193,22 @@ function BoardRoom({ roomId }) {
         currentUserId={userId}
         onCopyLink={handleCopyLink}
         onExport={handleExport}
+        onBackup={handleBackup}
+        onImport={handleImport}
         onClear={() => setConfirmClear(true)}
       />
 
-      {!isFirebaseConfigured && (
+      {!isFirebaseConfigured ? (
         <div className="notice" role="note">
           <WifiOff size={14} aria-hidden="true" />
-          <span>
-            Local mode — add your Firebase config to <code>.env</code> to sync in real time.
-          </span>
+          <span>Local mode — add your Firebase config to <code>.env</code> to sync in real time.</span>
         </div>
-      )}
+      ) : !connected ? (
+        <div className="notice" role="status">
+          <WifiOff size={14} aria-hidden="true" />
+          <span>Reconnecting — changes stay queued in this tab and sync when the connection returns.</span>
+        </div>
+      ) : null}
 
       <Canvas
         board={board}

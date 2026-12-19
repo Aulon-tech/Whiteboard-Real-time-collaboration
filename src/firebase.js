@@ -1,5 +1,5 @@
-// Firebase initialisation. All config values come from VITE_FIREBASE_* env vars (see .env.example).
 import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
 const firebaseConfig = {
@@ -12,8 +12,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Without an API key and a database URL we cannot connect. The app then runs in a
-// local-only "offline" mode so the UI can still be explored.
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
     firebaseConfig.databaseURL &&
@@ -21,14 +19,22 @@ export const isFirebaseConfigured = Boolean(
 );
 
 let db = null;
+let authReady = Promise.resolve(true);
 
 if (isFirebaseConfigured) {
   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
   db = getDatabase(app);
+  authReady = signInAnonymously(auth)
+    .then(() => true)
+    .catch((error) => {
+      console.error('[whiteboard] Firebase anonymous sign-in failed.', error);
+      return false;
+    });
 } else {
   console.warn(
     '[whiteboard] Firebase is not configured. Copy .env.example to .env and fill in your project values. Running in local-only mode.',
   );
 }
 
-export { db };
+export { authReady, db };
