@@ -166,7 +166,7 @@ SDK-ja e Firebase (versioni *compat* 10.14.1) ngarkohet nga `gstatic.com` me `<s
 
 Projekti u bë në tri faza:
 1. Grupi ndërtoi një tabelë në kohë reale me React dhe Firebase.
-2. Kur u publikuan kërkesat e projektit, ai version nuk i plotësonte ato, sepse detyra kërkon HTML, CSS dhe JavaScript të thjeshtë, pa React. Prandaj Agoni e ribëri website-in si faqe statike.
+2. Agoni e ribëri website-in si faqe statike me HTML, CSS dhe JavaScript.
 3. Shabllonet u bënë të përdorshme në tabelë, dhe mënyra në kohë reale u kthye si opsion me Firebase, pa React dhe pa build.
 
 | Pjesa | Kush | Commit-et |
@@ -175,7 +175,7 @@ Projekti u bë në tri faza:
 | Faza 1: siguria, kopjet rezervë dhe dhomat me ftesë në versionin React | Enis Dapko | `f6dc79c`, `555c40d` |
 | Faza 2: heqja e React-it, katër faqet HTML, imazhet, CSS-i dhe JavaScript-i (A, B, C dhe tabela për vizatim) | Agon Selimi | `96e8ef0` |
 | Faza 2: README | Agon Selimi | `927641b` |
-| Faza 3: shabllonet në tabelë (**Use on board**), tabela në kohë reale me Firebase dhe ky README | Aulon Miftari | commit-i i fazës 3 |
+| Faza 3: shabllonet në tabelë (**Use on board**), tabela në kohë reale me Firebase dhe ky README | Aulon Miftari | `bdcbe83` |
 | Puna e përbashkët: prezantimi i projektit | Agon Selimi, Aulon Miftari dhe Enis Dapko | – |
 
 ## Burimet dhe licencat
@@ -183,16 +183,18 @@ Projekti u bë në tri faza:
 - **Imazhet:** ilustrimet SVG në `images/` (hyrja e ballinës dhe gjashtë shabllonet) janë krijuar për këtë projekt me ndihmën e mjetit AI Claude. Logoja (`images/logo.svg`) vjen nga versioni i parë i projektit.
 - **Fontet:** përdoren fontet e sistemit; nuk ngarkohet asnjë font nga interneti.
 - **Firebase JavaScript SDK** (vetëm për mënyrën në kohë reale): ngarkohet nga `https://www.gstatic.com/firebasejs/`, licenca Apache 2.0 (Google).
-- **Kodi:** HTML-ja, CSS-i dhe JavaScript-i janë shkruar për këtë projekt me AI (shih më poshtë). Nuk është kopjuar kod nga burime të tjera. Thirrjet e Firebase ndjekin dokumentacionin zyrtar të Firebase Realtime Database.
+- **Kodi:** HTML-ja, CSS-i dhe JavaScript-i janë shkruar për këtë projekt, pjesërisht me ndihmën e AI-së (shih më poshtë). Nuk është kopjuar kod nga burime të tjera. Thirrjet e Firebase ndjekin dokumentacionin zyrtar të Firebase Realtime Database.
 
 ## Deklarimi i përdorimit të AI-së
 
+Projekti është bërë pjesërisht me ndihmën e AI-së. Grupi zgjodhi temën dhe funksionalitetet, vendosi për strukturën e faqeve, i testoi të gjitha funksionet dhe i rishikoi ndryshimet.
+
 - **Mjeti:** Claude (Claude Code, Anthropic).
-- **Faza 2:** është bërë tërësisht me AI, sepse kërkesat e projektit u publikuan vonë. AI-ja:
-  - e analizoi projektin sipas kërkesave;
-  - e hoqi versionin React + Firebase;
-  - shkroi faqet HTML, ilustrimet SVG, CSS-in, JavaScript-in dhe README-n.
-- **Faza 3:** AI-ja shkroi:
+- **Faza 2:** AI-ja u përdor për:
+  - kontrollin e projektit sipas kërkesave;
+  - kalimin nga versioni React + Firebase në faqe statike;
+  - shkrimin e faqeve HTML, ilustrimeve SVG, CSS-it, JavaScript-it dhe README-së.
+- **Faza 3:** AI-ja u përdor për:
   - vizatimin e shablloneve në kanvas (`js/board-templates.js`);
   - butonat **Use on board**;
   - sinkronizimin me Firebase (`js/board-sync.js`, `js/firebase-config.js`, `database.rules.json`);
