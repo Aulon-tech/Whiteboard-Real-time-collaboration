@@ -103,7 +103,6 @@
 }
 
 .btn-favorite {
-  align-self: flex-start;
   background-color: var(--color-primary-soft);
   color: var(--color-primary-dark);
 }
@@ -174,4 +173,21 @@
   .card-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+/* Butonat "Use on board", "Add to favorites" dhe "Remove" në kartela dhe në listë */
+.card-actions,
+.favorite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.btn-use-small {
+  color: var(--color-primary-dark);
+}
+
+.btn-use-small:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-soft);
 }

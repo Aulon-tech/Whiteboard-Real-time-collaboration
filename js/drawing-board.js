@@ -1,6 +1,7 @@
 /*
- * Shtesë: tabela për vizatim
+ * Shtesë: tabela për vizatim, me shabllone dhe (opsionale) në kohë reale
  * Ngarkohet në: board.html
+ * Përdor: drawBoardTemplate() nga board-templates.js dhe createBoardSync() nga board-sync.js
  */
 
 function initDrawingBoard() {
@@ -15,12 +16,23 @@ function initDrawingBoard() {
   const colorInput = document.querySelector('#brush-color');
   const sizeInput = document.querySelector('#brush-size');
   const sizeOutput = document.querySelector('#brush-size-value');
+  const templateSelect = document.querySelector('#template-select');
   const clearButton = document.querySelector('#clear-board-button');
   const downloadButton = document.querySelector('#download-board-button');
+  const statusText = document.querySelector('#board-status');
+  const copyLinkButton = document.querySelector('#copy-link-button');
 
   let tool = 'pen'; // 'pen' ose 'eraser'
-  let isDrawing = false;
-  let lastPoint = null;
+  let templateId = '';
+  let currentStroke = null; // vija që po vizatohet tani nga ky përdorues
+  let localCounter = 0;
+  let redrawPending = false;
+
+  // Të gjitha vijat e tabelës: id -> { tool, color, size, width, points: [{x, y}] }.
+  // Ruhen që tabela të rivizatohet kur ndryshon shablloni ose vjen një vijë nga dikush tjetër.
+  const strokes = new Map();
+
+  /* ---------- Vizatimi ---------- */
 
   function fillWhite() {
     context.fillStyle = '#ffffff';
@@ -38,39 +50,180 @@ function initDrawingBoard() {
     const rect = canvas.getBoundingClientRect();
     const scale = getScale();
     return {
-      x: (event.clientX - rect.left) * scale,
-      y: (event.clientY - rect.top) * scale,
+      x: Math.round((event.clientX - rect.left) * scale),
+      y: Math.round((event.clientY - rect.top) * scale),
     };
   }
 
-  // Ngjyra e vizatimit: goma vizaton me të bardhë.
-  function getColor() {
-    return tool === 'eraser' ? '#ffffff' : colorInput.value;
-  }
+  // Vizaton pikat e një vije: një pikë e vetme del si rreth, më shumë pika si vijë.
+  // Goma vizaton me të bardhë.
+  function drawPoints(stroke, points) {
+    const color = stroke.tool === 'eraser' ? '#ffffff' : stroke.color;
+    context.beginPath();
 
-  // Trashësia në pikselët e kanvasit; në ekran del aq sa tregon "Size".
-  function getLineWidth() {
-    return Number(sizeInput.value) * getScale();
-  }
+    if (points.length === 1) {
+      context.fillStyle = color;
+      context.arc(points[0].x, points[0].y, stroke.width / 2, 0, Math.PI * 2);
+      context.fill();
+      return;
+    }
 
-  function drawLine(from, to) {
-    context.strokeStyle = getColor();
-    context.lineWidth = getLineWidth();
+    context.strokeStyle = color;
+    context.lineWidth = stroke.width;
     context.lineCap = 'round';
     context.lineJoin = 'round';
-    context.beginPath();
-    context.moveTo(from.x, from.y);
-    context.lineTo(to.x, to.y);
+    points.forEach((point, index) => {
+      if (index === 0) {
+        context.moveTo(point.x, point.y);
+      } else {
+        context.lineTo(point.x, point.y);
+      }
+    });
     context.stroke();
   }
 
-  // Një klikim i vetëm vizaton një pikë të rrumbullakët.
-  function drawDot(point) {
-    context.fillStyle = getColor();
-    context.beginPath();
-    context.arc(point.x, point.y, getLineWidth() / 2, 0, Math.PI * 2);
-    context.fill();
+  // Rivizaton gjithçka: sfondi i bardhë, shablloni dhe pastaj vijat sipas radhës.
+  function redrawAll() {
+    redrawPending = false;
+    fillWhite();
+    drawBoardTemplate(context, templateId);
+    strokes.forEach((stroke) => {
+      if (stroke.points && stroke.points.length > 0) {
+        drawPoints(stroke, stroke.points);
+      }
+    });
   }
+
+  // Disa ndryshime që vijnë njëra pas tjetrës bashkohen në një rivizatim të vetëm.
+  // (setTimeout, jo requestAnimationFrame: punon edhe kur skeda është në sfond.)
+  function scheduleRedraw() {
+    if (!redrawPending) {
+      redrawPending = true;
+      setTimeout(redrawAll, 16);
+    }
+  }
+
+  /* ---------- Sinkronizimi (opsional) ---------- */
+
+  function showStatus(status, room) {
+    const messages = {
+      local: 'Local mode: the drawing stays in this browser tab. Connect Firebase to draw together in real time (see README).',
+      connecting: 'Connecting to room ' + room + '…',
+      live: 'Live room ' + room + ': everyone who opens the invite link sees the drawing in real time.',
+      offline: 'Room ' + room + ': connection lost. Your changes are sent when the connection is back.',
+      error: 'Could not connect to Firebase. The board works only in this tab.',
+    };
+    statusText.textContent = messages[status];
+    statusText.dataset.status = status;
+    copyLinkButton.hidden = status === 'local' || status === 'error';
+  }
+
+  const sync = typeof createBoardSync === 'function'
+    ? createBoardSync({
+      onStatus: showStatus,
+
+      onStroke(id, stroke) {
+        // Vijën që po e vizatojmë vetë e kemi tashmë, dhe më të plotë se në server.
+        if (currentStroke && currentStroke.id === id) {
+          return;
+        }
+        stroke.width = stroke.width || stroke.size; // vijat pa "width" vizatohen me "size"
+        strokes.set(id, stroke);
+        scheduleRedraw();
+      },
+
+      onStrokeRemoved(id) {
+        strokes.delete(id);
+        scheduleRedraw();
+      },
+
+      onTemplate(newTemplateId) {
+        templateId = newTemplateId;
+        templateSelect.value = newTemplateId;
+        scheduleRedraw();
+      },
+    })
+    : null;
+
+  if (!sync) {
+    showStatus('local');
+  }
+
+  /* ---------- Shablloni ---------- */
+
+  function setTemplate(newTemplateId) {
+    templateId = newTemplateId;
+    templateSelect.value = newTemplateId;
+    redrawAll();
+    if (sync) {
+      sync.setTemplate(newTemplateId); // e sheh edhe kushdo tjetër në dhomë
+    }
+  }
+
+  /* ---------- Ngjarjet e vizatimit ---------- */
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) {
+      return; // vetëm butoni i majtë i mausit, stilolapsi ose gishti
+    }
+    const point = getPoint(event);
+    localCounter = localCounter + 1;
+
+    currentStroke = {
+      id: sync ? sync.newStrokeId() : 'local-' + localCounter,
+      tool,
+      color: colorInput.value,
+      size: Number(sizeInput.value),
+      // Trashësia në pikselët e kanvasit; në ekran del aq sa tregon "Size".
+      width: Math.round(Number(sizeInput.value) * getScale() * 10) / 10,
+      points: [point],
+    };
+    strokes.set(currentStroke.id, currentStroke);
+
+    // Vija vazhdon edhe kur mausi del përkohësisht jashtë kanvasit.
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch (error) {
+      // Disa shfletues nuk e lejojnë; vizatimi punon edhe pa të.
+    }
+    drawPoints(currentStroke, [point]);
+    if (sync) {
+      sync.startStroke(currentStroke);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (!currentStroke) {
+      return;
+    }
+    const points = currentStroke.points;
+    const point = getPoint(event);
+    const last = points[points.length - 1];
+
+    if (point.x === last.x && point.y === last.y) {
+      return;
+    }
+    points.push(point);
+    drawPoints(currentStroke, [last, point]); // vizatohet menjëherë, pa pritur serverin
+    if (sync) {
+      sync.updateStroke(currentStroke);
+    }
+  });
+
+  function stopDrawing() {
+    if (!currentStroke) {
+      return;
+    }
+    if (sync) {
+      sync.finishStroke(currentStroke);
+    }
+    currentStroke = null;
+  }
+
+  canvas.addEventListener('pointerup', stopDrawing);
+  canvas.addEventListener('pointercancel', stopDrawing);
+
+  /* ---------- Kontrollet ---------- */
 
   function selectTool(newTool) {
     tool = newTool;
@@ -78,33 +231,6 @@ function initDrawingBoard() {
       button.setAttribute('aria-pressed', button.dataset.tool === newTool ? 'true' : 'false');
     });
   }
-
-  canvas.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0) {
-      return; // vetëm butoni i majtë i mausit, stilolapsi ose gishti
-    }
-    isDrawing = true;
-    lastPoint = getPoint(event);
-    canvas.setPointerCapture(event.pointerId);
-    drawDot(lastPoint);
-  });
-
-  canvas.addEventListener('pointermove', (event) => {
-    if (!isDrawing) {
-      return;
-    }
-    const point = getPoint(event);
-    drawLine(lastPoint, point);
-    lastPoint = point;
-  });
-
-  function stopDrawing() {
-    isDrawing = false;
-    lastPoint = null;
-  }
-
-  canvas.addEventListener('pointerup', stopDrawing);
-  canvas.addEventListener('pointercancel', stopDrawing);
 
   toolButtons.forEach((button) => {
     button.addEventListener('click', () => selectTool(button.dataset.tool));
@@ -117,9 +243,21 @@ function initDrawingBoard() {
     sizeOutput.textContent = sizeInput.value + ' px';
   });
 
+  templateSelect.addEventListener('change', () => setTemplate(templateSelect.value));
+
   clearButton.addEventListener('click', () => {
-    if (confirm('Clear the whole board? This cannot be undone.')) {
-      fillWhite();
+    const question = sync
+      ? 'Clear the whole board for everyone in this room? This cannot be undone.'
+      : 'Clear the whole board? This cannot be undone.';
+
+    if (confirm(question)) {
+      strokes.clear();
+      templateId = '';
+      templateSelect.value = '';
+      redrawAll();
+      if (sync) {
+        sync.clearBoard();
+      }
     }
   });
 
@@ -133,7 +271,37 @@ function initDrawingBoard() {
     link.remove();
   });
 
-  fillWhite();
+  // Kopjon lidhjen e dhomës, që ta hapë edhe dikush tjetër.
+  copyLinkButton.addEventListener('click', () => {
+    const url = window.location.href;
+    const done = () => {
+      copyLinkButton.textContent = 'Link copied!';
+      setTimeout(() => {
+        copyLinkButton.textContent = 'Copy invite link';
+      }, 2000);
+    };
+
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link:', url));
+    } else {
+      window.prompt('Copy this link:', url);
+    }
+  });
+
+  /* ---------- Fillimi ---------- */
+
+  redrawAll();
+
+  // board.html?template=kanban: hapet me shabllonin e zgjedhur te faqja Templates.
+  const params = new URLSearchParams(window.location.search);
+  const startTemplate = params.get('template');
+
+  if (startTemplate && Object.hasOwn(BOARD_TEMPLATES, startTemplate)) {
+    setTemplate(startTemplate);
+    params.delete('template');
+    const query = params.toString();
+    history.replaceState(null, '', window.location.pathname + (query ? '?' + query : ''));
+  }
 }
 
 initDrawingBoard();

@@ -55,7 +55,18 @@ function initFavorites() {
     removeButton.setAttribute('aria-label', 'Remove ' + title + ' from favorites');
     removeButton.addEventListener('click', () => removeFavorite(card));
 
-    item.append(itemTitle, removeButton);
+    // Lidhja e hap shabllonin direkt në tabelën për vizatim.
+    const useLink = document.createElement('a');
+    useLink.className = 'btn btn-remove btn-use-small';
+    useLink.href = 'board.html?template=' + id;
+    useLink.textContent = 'Use on board';
+    useLink.setAttribute('aria-label', 'Use the ' + title + ' template on the board');
+
+    const actions = document.createElement('div');
+    actions.className = 'favorite-actions';
+    actions.append(useLink, removeButton);
+
+    item.append(itemTitle, actions);
     favoritesList.append(item);
 
     setCardButton(card, true);

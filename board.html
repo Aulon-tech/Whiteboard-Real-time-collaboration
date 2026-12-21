@@ -10,6 +10,13 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/board.css">
+  <!-- Opsionale: Firebase për vizatim në kohë reale (pa internet ose pa konfigurim, tabela punon lokalisht) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js" defer></script>
+  <script src="js/firebase-config.js" defer></script>
+  <script src="js/board-templates.js" defer></script>
+  <script src="js/board-sync.js" defer></script>
   <script src="js/drawing-board.js" defer></script>
 </head>
 <body>
@@ -33,11 +40,15 @@
   <main id="main-content">
     <section class="page-intro" aria-labelledby="page-title">
       <h1 id="page-title">Drawing board</h1>
-      <p class="lead">Sketch an idea with the pen, fix mistakes with the eraser and download the result as a PNG picture. The drawing exists only in this browser tab: nothing is saved or sent anywhere.</p>
+      <p class="lead">Start from a template or a blank board, sketch with the pen, fix mistakes with the eraser and download the result as a PNG picture. When the board is connected to Firebase, everyone who opens the invite link draws on the same board in real time.</p>
     </section>
 
     <section class="board-tools panel" aria-labelledby="tools-title">
       <h2 id="tools-title">Tools</h2>
+      <div class="live-bar">
+        <p id="board-status" class="board-status" role="status"></p>
+        <button type="button" id="copy-link-button" class="btn btn-secondary" hidden>Copy invite link</button>
+      </div>
       <div class="tool-bar">
         <div class="tool-group" role="group" aria-label="Drawing tool">
           <button type="button" class="btn tool-button" data-tool="pen" aria-pressed="true">Pen</button>
@@ -51,6 +62,18 @@
           <label for="brush-size">Size</label>
           <input type="range" id="brush-size" name="brushSize" min="2" max="30" step="1" value="6">
           <output id="brush-size-value" for="brush-size">6 px</output>
+        </div>
+        <div class="tool-field">
+          <label for="template-select">Template</label>
+          <select id="template-select" name="template">
+            <option value="">Blank board</option>
+            <option value="brainstorming">Brainstorming</option>
+            <option value="mind-map">Mind map</option>
+            <option value="kanban">Kanban board</option>
+            <option value="flowchart">Flowchart</option>
+            <option value="retrospective">Retrospective</option>
+            <option value="wireframe">Wireframe</option>
+          </select>
         </div>
         <div class="tool-group">
           <button type="button" id="clear-board-button" class="btn btn-danger">Clear board</button>
@@ -70,8 +93,9 @@
       <h2 id="tips-title">Tips for drawing</h2>
       <ul class="tip-list">
         <li>Use a thick pen for titles and a thin pen for details.</li>
-        <li>Pick a layout on the <a href="templates.html">Templates</a> page and sketch it here.</li>
-        <li>Download the board before you close the tab, because the drawing is not saved.</li>
+        <li>Choose a template above, or press "Use on board" on the <a href="templates.html">Templates</a> page, and draw on top of it.</li>
+        <li>In a live room, press "Copy invite link" and send the link to your team.</li>
+        <li>In local mode the drawing is not saved, so download it before you close the tab.</li>
       </ul>
     </section>
   </main>

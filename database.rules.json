@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "boards": {
+      "$roomId": {
+        ".read": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+        "strokes": {
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+          "$strokeId": {
+            ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
+            "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser)$/)" },
+            "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" },
+            "color": { ".validate": "newData.isString() && newData.val().length <= 20" }
+          }
+        },
+        "meta": {
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+          "template": { ".validate": "newData.isString() && newData.val().length <= 30" }
+        }
+      }
+    }
+  }
+}
