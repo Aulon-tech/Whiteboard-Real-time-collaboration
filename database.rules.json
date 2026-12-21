@@ -8,7 +8,7 @@
         "strokes": {
           ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
           "$strokeId": {
-            ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'width', 'points', 'createdAt']) && newData.child('points').numChildren() <= 10000",
+            ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'width', 'points', 'createdAt'])",
             "userId": { ".validate": "newData.isString() && newData.val().length <= 80" },
             "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser)$/)" },
             "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" },
@@ -16,7 +16,7 @@
             "color": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Fa-f]{6}$/)" },
             "createdAt": { ".validate": "newData.isNumber()" },
             "points": {
-              ".validate": "newData.hasChildren() && newData.numChildren() <= 10000",
+              ".validate": "newData.hasChildren() && !newData.child('10000').exists()",
               "$pointId": {
                 ".validate": "newData.hasChildren(['x', 'y'])",
                 "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1200" },

@@ -57,9 +57,10 @@ function initDrawingBoard() {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
+    // Pika mbahet brenda kanvasit, edhe kur mausi del jashtë tij gjatë vizatimit.
     return {
-      x: Math.round((event.clientX - rect.left) * scaleX),
-      y: Math.round((event.clientY - rect.top) * scaleY),
+      x: Math.max(0, Math.min(canvas.width, Math.round((event.clientX - rect.left) * scaleX))),
+      y: Math.max(0, Math.min(canvas.height, Math.round((event.clientY - rect.top) * scaleY))),
     };
   }
 
