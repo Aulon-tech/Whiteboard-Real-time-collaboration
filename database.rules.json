@@ -8,16 +8,44 @@
         "strokes": {
           ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
           "$strokeId": {
-            ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'points'])",
+            ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'width', 'points', 'createdAt']) && newData.child('points').numChildren() <= 10000",
+            "userId": { ".validate": "newData.isString() && newData.val().length <= 80" },
             "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser)$/)" },
             "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" },
-            "color": { ".validate": "newData.isString() && newData.val().length <= 20" }
+            "width": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120" },
+            "color": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Fa-f]{6}$/)" },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "points": {
+              ".validate": "newData.hasChildren() && newData.numChildren() <= 10000",
+              "$pointId": {
+                ".validate": "newData.hasChildren(['x', 'y'])",
+                "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1200" },
+                "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 675" },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          }
+        },
+        "notes": {
+          ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
+          "$noteId": {
+            ".validate": "newData.hasChildren(['userId', 'text', 'x', 'y', 'createdAt'])",
+            "userId": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 180" },
+            "x": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1200" },
+            "y": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 675" },
+            "createdAt": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
           }
         },
         "meta": {
           ".write": "auth != null && $roomId.matches(/^[A-Z0-9]{6}$/)",
-          "template": { ".validate": "newData.isString() && newData.val().length <= 30" }
-        }
+          "template": {
+            ".validate": "newData.isString() && newData.val().matches(/^(brainstorming|mind-map|kanban|flowchart|retrospective|wireframe)$/)"
+          }
+        },
+        "$other": { ".validate": false }
       }
     }
   }

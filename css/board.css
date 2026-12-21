@@ -113,3 +113,98 @@ input[type="range"] {
 .board-status[data-status="error"]::before {
   background-color: var(--color-danger);
 }
+
+/* Undo/redo and sticky notes */
+.note-controls input {
+  flex: 1 1 11rem;
+  min-width: 9rem;
+}
+
+.board-surface {
+  position: relative;
+  width: 100%;
+}
+
+.board-notes-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sticky-note {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: clamp(120px, 18%, 220px);
+  min-height: 92px;
+  max-height: 34%;
+  overflow: hidden;
+  border: 1px solid #d6b84a;
+  border-radius: var(--radius-small);
+  background: #fef08a;
+  box-shadow: 0 4px 12px rgb(31 41 55 / 15%);
+  pointer-events: auto;
+}
+
+.sticky-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.2rem 0.35rem;
+  background: #fde68a;
+}
+
+.sticky-note-move,
+.sticky-note-remove {
+  min-height: 28px;
+  padding: 0.15rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: #1f2937;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.sticky-note-move {
+  cursor: grab;
+  touch-action: none;
+}
+
+.sticky-note-move:active {
+  cursor: grabbing;
+}
+
+.sticky-note-remove {
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sticky-note-move:hover,
+.sticky-note-remove:hover {
+  background: rgb(255 255 255 / 55%);
+}
+
+.sticky-note-text {
+  overflow: auto;
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.6rem;
+  color: #1f2937;
+  font-size: clamp(0.72rem, 1.5vw, 0.95rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

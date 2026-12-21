@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A simple drawing board with a pen, an eraser, colors and sizes. Download your drawing as a PNG picture.">
+  <meta name="description" content="A simple drawing board with a pen, an eraser, colors and sizes. Download your drawing and notes as a PNG picture.">
   <title>Board | Collaborative Whiteboard</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
@@ -40,7 +40,7 @@
   <main id="main-content">
     <section class="page-intro" aria-labelledby="page-title">
       <h1 id="page-title">Drawing board</h1>
-      <p class="lead">Start from a template or a blank board, sketch with the pen, fix mistakes with the eraser and download the result as a PNG picture. When the board is connected to Firebase, everyone who opens the invite link draws on the same board in real time.</p>
+      <p class="lead">Start from a template or a blank board, add movable sticky notes, draw with the pen, undo mistakes and download the result as a PNG picture. When the board is connected to Firebase, everyone who opens the invite link draws on the same board in real time.</p>
     </section>
 
     <section class="board-tools panel" aria-labelledby="tools-title">
@@ -75,6 +75,15 @@
             <option value="wireframe">Wireframe</option>
           </select>
         </div>
+        <div class="tool-group" role="group" aria-label="Board history">
+          <button type="button" id="undo-button" class="btn btn-secondary" disabled>Undo</button>
+          <button type="button" id="redo-button" class="btn btn-secondary" disabled>Redo</button>
+        </div>
+        <div class="tool-group note-controls" role="group" aria-label="Sticky notes">
+          <label class="visually-hidden" for="note-input">Sticky note text</label>
+          <input type="text" id="note-input" maxlength="180" placeholder="Write a note…" autocomplete="off">
+          <button type="button" id="add-note-button" class="btn btn-secondary">Add note</button>
+        </div>
         <div class="tool-group">
           <button type="button" id="clear-board-button" class="btn btn-danger">Clear board</button>
           <button type="button" id="download-board-button" class="btn btn-secondary">Download PNG</button>
@@ -84,18 +93,21 @@
 
     <section class="board-section" aria-labelledby="drawing-title">
       <h2 id="drawing-title">Drawing area</h2>
-      <canvas id="board-canvas" class="board-canvas" width="1200" height="675" role="img" aria-label="Drawing area. Draw with a mouse, a pen or a finger.">
-        Your browser does not support the canvas element, so the drawing board cannot be shown.
-      </canvas>
+      <div class="board-surface">
+        <canvas id="board-canvas" class="board-canvas" width="1200" height="675" role="img" aria-label="Drawing area. Draw with a mouse, a pen or a finger.">
+          Your browser does not support the canvas element, so the drawing board cannot be shown.
+        </canvas>
+        <div id="board-notes-layer" class="board-notes-layer" role="list" aria-label="Sticky notes"></div>
+      </div>
     </section>
 
     <section class="board-tips panel" aria-labelledby="tips-title">
       <h2 id="tips-title">Tips for drawing</h2>
       <ul class="tip-list">
         <li>Use a thick pen for titles and a thin pen for details.</li>
-        <li>Choose a template above, or press "Use on board" on the <a href="templates.html">Templates</a> page, and draw on top of it.</li>
+        <li>Choose a template above, add sticky notes, or press "Use on board" on the <a href="templates.html">Templates</a> page, and draw on top of it.</li>
         <li>In a live room, press "Copy invite link" and send the link to your team.</li>
-        <li>In local mode the drawing is not saved, so download it before you close the tab.</li>
+        <li>Undo or redo your last changes with the buttons or Ctrl+Z / Ctrl+Y. In local mode, your board is saved in this browser.</li>
       </ul>
     </section>
   </main>

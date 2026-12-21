@@ -72,6 +72,7 @@ Secili funksionalitet është në skedarin e vet në `js/` dhe ngarkohet vetëm 
 
 - **Add to favorites** e shton shabllonin te *My favorites*, dhe butoni bëhet **Remove from favorites**.
 - Shablloni hiqet me butonin në kartelë ose me **Remove** në listë. Çdo shabllon në listë ka edhe lidhjen **Use on board**.
+- Të preferuarat ruhen në `localStorage` dhe kthehen kur rihapet faqja në të njëjtin shfletues.
 - Numëruesi përditësohet pas çdo ndryshimi. Kur lista është bosh shfaqet një mesazh, dhe i njëjti shabllon nuk shtohet dy herë.
 
 ### Shtesë: tabela për vizatim: `initDrawingBoard()` në `js/drawing-board.js`
@@ -80,7 +81,10 @@ Tabela ka:
 - vizatim me maus, stilolaps ose gisht;
 - gomë, zgjedhje ngjyre dhe madhësie;
 - zgjedhje shablloni;
-- pastrim me konfirmim dhe shkarkim si PNG.
+- shtim, lëvizje dhe fshirje të shënimeve tekstuale;
+- kthim dhe përsëritje të veprimeve me **Undo/Redo**, `Ctrl+Z` dhe `Ctrl+Y`;
+- ruajtje automatike në shfletues kur tabela punon lokalisht;
+- pastrim me konfirmim dhe shkarkim si PNG, bashkë me shënimet.
 
 Çdo vijë ruhet në një `Map` (`id → { tool, color, size, width, points }`). Kështu tabela mund të rivizatohet e tëra kur ndryshon shablloni ose kur vjen një vijë nga dikush tjetër. Kjo veçori nuk është pjesë e tri funksionaliteteve të vlerësuara.
 
@@ -107,7 +111,7 @@ Shabllonet vizatohen me Canvas API (`fillRect`, `arcTo`, `lineTo`, `fillText`) t
 
 ## Tabela në kohë reale me Firebase (opsionale)
 
-Nëse `js/firebase-config.js` ka konfigurimin e një projekti Firebase, tabela lidhet me **Firebase Realtime Database**. Kështu çdo person që hap të njëjtën lidhje e sheh vizatimin e të tjerëve **ndërsa vizatohet**. Pa konfigurim, ose pa internet, tabela punon si më parë, vetëm në atë skedë, dhe shfaq *Local mode*.
+Nëse `js/firebase-config.js` ka konfigurimin e një projekti Firebase, tabela lidhet me **Firebase Realtime Database**. Kështu çdo person që hap të njëjtën lidhje e sheh vizatimin e të tjerëve **ndërsa vizatohet**. Pa konfigurim ose pa SDK të Firebase, tabela punon lokalisht, ruhet në shfletues dhe shfaq *Local mode*. Shënimet dhe vijat sinkronizohen kur dhoma lidhet me Firebase.
 
 ### Si funksionon
 
@@ -115,6 +119,7 @@ Nëse `js/firebase-config.js` ka konfigurimin e një projekti Firebase, tabela l
 - **Hyrja:** çdo vizitor hyn në mënyrë anonime në Firebase (Anonymous Authentication). Rregullat e databazës i lejojnë vetëm përdoruesit e identifikuar.
 - **Të dhënat:**
   - `boards/{ROOM}/strokes/{strokeId}` = `{ userId, tool, color, size, width, points: [{x, y}], createdAt }`
+  - `boards/{ROOM}/notes/{noteId}` = `{ userId, text, x, y, createdAt }`.
   - `boards/{ROOM}/meta/template` = id e shabllonit.
 - **Vizatimi:**
   - `pointerdown` krijon vijën me `push()`.
@@ -122,7 +127,8 @@ Nëse `js/firebase-config.js` ka konfigurimin e një projekti Firebase, tabela l
   - `pointerup` dërgon pikat përfundimtare.
 - **Dëgjimi:** klientët e tjerë marrin `child_added`, `child_changed` dhe `child_removed` dhe e rivizatojnë tabelën.
   - Kur hapet një dhomë ekzistuese, `child_added` thirret për çdo vijë që ka. Kështu tabela ngarkohet e plotë.
-  - Shablloni dhe **Clear board** sinkronizohen gjithashtu për të gjithë.
+  - Shablloni, shënimet tekstuale dhe **Clear board** sinkronizohen gjithashtu për të gjithë.
+- **Ruajtja lokale:** pa Firebase, vijat, shablloni dhe shënimet ruhen automatikisht në shfletues. **Undo/Redo** funksionon edhe për vijat, shënimet, shabllonin dhe pastrimin e tabelës.
 - **Koordinatat:** ruhen në pikselët e kanvasit (1200 × 675), prandaj vizatimi duket njësoj në çdo madhësi ekrani.
 - **Mënyra lokale:** `createBoardSync()` te `js/board-sync.js` kthen `null` kur mungon konfigurimi ose SDK-ja. Atëherë tabela punon vetëm lokalisht.
 
@@ -133,10 +139,10 @@ SDK-ja e Firebase (versioni *compat* 10.14.1) ngarkohet nga `gstatic.com` me `<s
 1. Hapni [Firebase Console](https://console.firebase.google.com/) dhe krijoni një projekt, ose përdorni projektin ekzistues të grupit.
 2. **Build → Realtime Database → Create Database**. Zgjidhni lokacionin dhe filloni në *locked mode*.
 3. **Build → Authentication → Get started → Sign-in method** dhe aktivizoni **Anonymous**.
-4. Te **Realtime Database → Rules**, ngjitni përmbajtjen e `database.rules.json` dhe shtypni **Publish**. Rregullat:
+4. Te **Realtime Database → Rules**, ngjitni përmbajtjen e `database.rules.json` dhe shtypni **Publish**. Publikojini përsëri këto rregulla sa herë që ndryshon skedari. Rregullat:
    - lejojnë leximin dhe shkrimin vetëm për përdoruesit e identifikuar;
    - lejojnë vetëm kodet e dhomave me 6 karaktere;
-   - kontrollojnë formën e çdo vije (`tool` pen/eraser, `size` 1–40).
+   - kontrollojnë formën, madhësinë dhe koordinatat e vijave, si dhe tekstin dhe pozicionin e shënimeve.
 5. Te **Project settings → General → Your apps**, shtoni një **Web app** (`</>`) dhe kopjoni objektin `firebaseConfig`. Duhet të ketë edhe `databaseURL`.
 6. Hapni `js/firebase-config.js` dhe zëvendësoni `window.FIREBASE_CONFIG = null;` me:
 
@@ -159,7 +165,7 @@ SDK-ja e Firebase (versioni *compat* 10.14.1) ngarkohet nga `gstatic.com` me `<s
 1. Hapni `board.html`. Te **Tools** duhet të shfaqet pika e gjelbër dhe *Live room ABC123*.
 2. Shtypni **Copy invite link** dhe hapeni lidhjen në një dritare tjetër, në një shfletues tjetër ose në telefon.
 3. Vizatoni në njërën dritare: vija shfaqet në tjetrën ndërsa vizatohet.
-4. Zgjidhni një shabllon ose shtypni **Clear board**: ndryshimi shihet në të dyja dritaret.
+4. Shtoni ose lëvizni një shënim, zgjidhni një shabllon ose shtypni **Clear board**: ndryshimi shihet në të dyja dritaret.
 5. Mbylleni njërën dritare dhe hapeni përsëri lidhjen: vizatimi është ende aty.
 
 ## Ndarja e punës dhe commit-et
