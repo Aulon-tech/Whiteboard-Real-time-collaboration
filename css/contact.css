@@ -1,0 +1,103 @@
+/* ==========================================================
+   Kontakti: formulari dhe përmbledhja
+   Përdoret në: contact.html
+   ========================================================== */
+
+/* ---------- Kontakti ---------- */
+.contact-section,
+.contact-tips {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.form-note {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-small);
+  background-color: var(--color-primary-soft);
+}
+
+.contact-form,
+.form-summary {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-field label {
+  font-weight: 600;
+}
+
+.form-field input[type="number"] {
+  max-width: 10rem;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.form-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-small);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-dark);
+  font-weight: 600;
+}
+
+.contact-form .btn,
+.form-summary .btn {
+  justify-self: start;
+}
+
+.form-summary {
+  border-color: #bbf7d0;
+  background-color: var(--color-success-soft);
+}
+
+.form-summary h3 {
+  margin: 0;
+  color: var(--color-success);
+}
+
+.form-summary p {
+  margin: 0;
+}
+
+.summary-list {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.summary-list dt {
+  font-weight: 700;
+}
+
+.summary-list dd {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere; /* adresat e gjata nuk dalin jashtë në telefon */
+  white-space: pre-line; /* ruan rreshtat e rinj të mesazhit */
+}
+
+/* ---------- Përshtatja për ekrane të ndryshme ---------- */
+
+/* Tabletët dhe desktopi: përmbledhja në dy kolona */
+@media (min-width: 640px) {
+  .summary-list {
+    grid-template-columns: max-content 1fr;
+  }
+
+  .summary-list dd {
+    margin-bottom: 0;
+  }
+}

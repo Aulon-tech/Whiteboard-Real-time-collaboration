@@ -1,0 +1,141 @@
+/* ==========================================================
+   Ballina
+   Përdoret në: index.html
+   ========================================================== */
+
+/* ---------- Ballina ---------- */
+.hero {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* drop-shadow ndjek këndet e rrumbullakëta të vetë ilustrimit */
+.hero-image {
+  width: 100%;
+  filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.12));
+}
+
+.feature-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature-list li {
+  position: relative;
+  padding: var(--space-4) var(--space-4) var(--space-4) 3.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-small);
+}
+
+/* Shenja ✓ para çdo veçorie */
+.feature-list li::before {
+  content: "\2713";
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Hapat me numra: numëruesi i CSS-it "step" */
+.step-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  counter-increment: step;
+}
+
+.step-list li::before {
+  content: counter(step);
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.cta {
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-large);
+  background: linear-gradient(135deg, var(--color-primary) 0%, #7c3aed 100%);
+  color: #ffffff;
+  text-align: center;
+}
+
+.cta .btn-primary {
+  background-color: #ffffff;
+  color: var(--color-primary-dark);
+  box-shadow: none;
+}
+
+.cta .btn-primary:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+/* Në sfond të errët fokusi duhet të jetë i bardhë që të duket */
+.cta :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Përshtatja për ekrane të ndryshme ---------- */
+
+/* Telefonat e vegjël, p.sh. 360 px */
+@media (max-width: 480px) {
+  .hero,
+  .cta {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+/* Tabletët: veçoritë në 2 kolona */
+@media (min-width: 640px) {
+  .feature-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktopi, p.sh. 1000 px: hyrja në dy pjesë */
+@media (min-width: 960px) {
+  .hero {
+    grid-template-columns: 1.1fr 1fr;
+    padding: var(--space-7);
+  }
+}

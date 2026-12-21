@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple drawing board with a pen, an eraser, colors and sizes. Download your drawing as a PNG picture.">
+  <title>Board | Collaborative Whiteboard</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/board.css">
+  <script src="js/drawing-board.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <img class="logo-image" src="images/logo.svg" alt="" width="40" height="40">
+      <span class="logo-text">Collaborative Whiteboard</span>
+    </a>
+    <nav class="main-nav" aria-label="Main menu">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="templates.html">Templates</a></li>
+        <li><a class="nav-link" href="board.html" aria-current="page">Board</a></li>
+        <li><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title">Drawing board</h1>
+      <p class="lead">Sketch an idea with the pen, fix mistakes with the eraser and download the result as a PNG picture. The drawing exists only in this browser tab: nothing is saved or sent anywhere.</p>
+    </section>
+
+    <section class="board-tools panel" aria-labelledby="tools-title">
+      <h2 id="tools-title">Tools</h2>
+      <div class="tool-bar">
+        <div class="tool-group" role="group" aria-label="Drawing tool">
+          <button type="button" class="btn tool-button" data-tool="pen" aria-pressed="true">Pen</button>
+          <button type="button" class="btn tool-button" data-tool="eraser" aria-pressed="false">Eraser</button>
+        </div>
+        <div class="tool-field">
+          <label for="brush-color">Color</label>
+          <input type="color" id="brush-color" name="brushColor" value="#1f2937">
+        </div>
+        <div class="tool-field">
+          <label for="brush-size">Size</label>
+          <input type="range" id="brush-size" name="brushSize" min="2" max="30" step="1" value="6">
+          <output id="brush-size-value" for="brush-size">6 px</output>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="clear-board-button" class="btn btn-danger">Clear board</button>
+          <button type="button" id="download-board-button" class="btn btn-secondary">Download PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-section" aria-labelledby="drawing-title">
+      <h2 id="drawing-title">Drawing area</h2>
+      <canvas id="board-canvas" class="board-canvas" width="1200" height="675" role="img" aria-label="Drawing area. Draw with a mouse, a pen or a finger.">
+        Your browser does not support the canvas element, so the drawing board cannot be shown.
+      </canvas>
+    </section>
+
+    <section class="board-tips panel" aria-labelledby="tips-title">
+      <h2 id="tips-title">Tips for drawing</h2>
+      <ul class="tip-list">
+        <li>Use a thick pen for titles and a thin pen for details.</li>
+        <li>Pick a layout on the <a href="templates.html">Templates</a> page and sketch it here.</li>
+        <li>Download the board before you close the tab, because the drawing is not saved.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Collaborative Whiteboard. A student project for the course <span lang="sq">Programimi në WWW</span>.</p>
+    <p>Questions or ideas? <a href="contact.html">Contact us</a>.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+/* ==========================================================
+   Tabela për vizatim
+   Përdoret në: board.html
+   ========================================================== */
+
+/* ---------- Tabela për vizatim ---------- */
+.tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tool-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+/* Vegla e zgjedhur (aria-pressed="true" e vendos JavaScript-i) */
+.tool-button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+input[type="color"] {
+  width: 48px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-small);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+input[type="range"] {
+  width: 140px;
+  accent-color: var(--color-primary);
+}
+
+.tool-field output {
+  min-width: 3.5rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* box-shadow e vizaton kornizën pa ndryshuar madhësinë e kanvasit */
+.board-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-large);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--color-border), var(--shadow);
+  cursor: crosshair;
+  touch-action: none; /* në telefon gishti vizaton, nuk e lëviz faqen */
+}

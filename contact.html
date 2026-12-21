@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Send a question, report a problem with the drawing board or suggest a new whiteboard template.">
+  <title>Contact | Collaborative Whiteboard</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/contact.css">
+  <script src="js/contact-form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <img class="logo-image" src="images/logo.svg" alt="" width="40" height="40">
+      <span class="logo-text">Collaborative Whiteboard</span>
+    </a>
+    <nav class="main-nav" aria-label="Main menu">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="templates.html">Templates</a></li>
+        <li><a class="nav-link" href="board.html">Board</a></li>
+        <li><a class="nav-link" href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title">Contact us</h1>
+      <p class="lead">Do you have a question about a template, did you find a problem on the drawing board or do you want to suggest a new template? Fill in the form below.</p>
+    </section>
+
+    <section class="contact-section" aria-labelledby="form-title">
+      <h2 id="form-title">Send us a message</h2>
+      <p class="form-note">This form is a demonstration for a student project. Nothing is sent by e-mail and nothing is saved on a server.</p>
+
+      <form id="contact-form" class="contact-form panel" action="#" method="post">
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="form-field">
+          <label for="full-name">Full name</label>
+          <input type="text" id="full-name" name="fullName" autocomplete="name" maxlength="60" aria-describedby="full-name-hint" required>
+          <p id="full-name-hint" class="field-hint">At least 3 characters.</p>
+        </div>
+
+        <div class="form-field">
+          <label for="email">E-mail address</label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="100" required>
+        </div>
+
+        <div class="form-field">
+          <label for="topic">Topic</label>
+          <select id="topic" name="topic" required>
+            <option value="">Choose a topic</option>
+            <option value="question">Question about a template</option>
+            <option value="idea">Idea for a new template</option>
+            <option value="problem">Problem with the drawing board</option>
+            <option value="other">Something else</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="team-size">Team size</label>
+          <input type="number" id="team-size" name="teamSize" min="1" max="50" step="1" aria-describedby="team-size-hint" required>
+          <p id="team-size-hint" class="field-hint">How many people usually work on the whiteboard with you (1 to 50).</p>
+        </div>
+
+        <div class="form-field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" maxlength="500" aria-describedby="message-hint" required></textarea>
+          <p id="message-hint" class="field-hint">At least 10 characters.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </form>
+
+      <section id="form-summary" class="form-summary panel" aria-labelledby="summary-title" tabindex="-1" hidden>
+        <h3 id="summary-title">Thank you! Here is a summary of your message</h3>
+        <p>This was only a demonstration: no e-mail was sent and nothing was saved on a server.</p>
+        <dl class="summary-list">
+          <dt>Full name</dt>
+          <dd id="summary-name"></dd>
+          <dt>E-mail address</dt>
+          <dd id="summary-email"></dd>
+          <dt>Topic</dt>
+          <dd id="summary-topic"></dd>
+          <dt>Team size</dt>
+          <dd id="summary-team-size"></dd>
+          <dt>Message</dt>
+          <dd id="summary-message"></dd>
+        </dl>
+        <button type="button" id="new-message-button" class="btn btn-secondary">Write another message</button>
+      </section>
+    </section>
+
+    <section class="contact-tips panel" aria-labelledby="tips-title">
+      <h2 id="tips-title">Before you write</h2>
+      <ul class="tip-list">
+        <li>Check the <a href="templates.html">Templates</a> page, because your idea may already be there.</li>
+        <li>If something does not work, describe what you did and what happened.</li>
+        <li>For a new template, explain what your class or team would use it for.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Collaborative Whiteboard. A student project for the course <span lang="sq">Programimi në WWW</span>.</p>
+    <p>Questions or ideas? <a href="contact.html">Contact us</a>.</p>
+  </footer>
+</body>
+</html>

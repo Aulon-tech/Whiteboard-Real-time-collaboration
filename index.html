@@ -1,21 +1,79 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Draw together in real time on a shared whiteboard." />
-    <meta name="theme-color" content="#f5f6f8" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <title>Whiteboard — Real-time collaboration</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Whiteboard templates, tips for running a good session and a simple drawing board in the browser.">
+  <title>Home | Collaborative Whiteboard</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <img class="logo-image" src="images/logo.svg" alt="" width="40" height="40">
+      <span class="logo-text">Collaborative Whiteboard</span>
+    </a>
+    <nav class="main-nav" aria-label="Main menu">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
+        <li><a class="nav-link" href="templates.html">Templates</a></li>
+        <li><a class="nav-link" href="board.html">Board</a></li>
+        <li><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <h1 id="page-title">Plan, sketch and explain ideas on a whiteboard</h1>
+        <p class="lead">A whiteboard is the simplest place to think together. This website collects six ready-made whiteboard templates, gives tips for running a good session and offers a simple board where you can draw in your browser.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="templates.html">Browse templates</a>
+          <a class="btn btn-secondary" href="board.html">Open the board</a>
+        </div>
+      </div>
+      <img class="hero-image" src="images/hero-whiteboard.svg" alt="Illustration of a whiteboard with sticky notes, an arrow pointing to a light bulb, a checklist and a small bar chart" width="560" height="380">
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title">What you can do here</h2>
+      <ul class="feature-list">
+        <li><strong>Find a template</strong> for brainstorming, planning, design or learning.</li>
+        <li><strong>Save your favorites</strong> to compare a few templates before a meeting.</li>
+        <li><strong>Draw on the board</strong> with a pen, an eraser, different colors and sizes.</li>
+        <li><strong>Download your drawing</strong> as a PNG picture and share it with your team.</li>
+        <li><strong>Send us a message</strong> with a question or an idea for a new template.</li>
+      </ul>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">How to run a good whiteboard session</h2>
+      <ol class="step-list">
+        <li>Write the goal of the session at the top of the board.</li>
+        <li>Pick a template that fits the goal and set a time limit.</li>
+        <li>Let everyone add ideas first, without discussing them yet.</li>
+        <li>Group similar ideas and vote on the most useful ones.</li>
+        <li>Agree on the next steps and save a picture of the board.</li>
+      </ol>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Missing a template?</h2>
+      <p>Tell us which template would help your class or your team.</p>
+      <a class="btn btn-primary" href="contact.html">Suggest a template</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Collaborative Whiteboard. A student project for the course <span lang="sq">Programimi në WWW</span>.</p>
+    <p>Questions or ideas? <a href="contact.html">Contact us</a>.</p>
+  </footer>
+</body>
 </html>

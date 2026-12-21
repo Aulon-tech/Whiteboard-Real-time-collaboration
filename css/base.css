@@ -1,0 +1,157 @@
+/* ==========================================================
+   Bazat: variablat, fontet, fokusi
+   Përdoret në: të gjitha faqet
+   ========================================================== */
+
+/* ---------- Variablat: ngjyrat, hapësirat, këndet ---------- */
+:root {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #0f172a;
+  --color-muted: #475569;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-primary: #4f46e5;
+  --color-primary-dark: #4338ca;
+  --color-primary-soft: #eef2ff;
+  --color-accent-soft: #fdf4ff;
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-warning-soft: #fffbeb;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-small: 8px;
+  --radius: 14px;
+  --radius-large: 24px;
+
+  --shadow-small: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --shadow-large: 0 16px 40px rgba(15, 23, 42, 0.12);
+
+  --content-width: 1120px;
+}
+
+/* ---------- Bazat ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Body si kolonë: footer-i mbetet poshtë edhe kur faqja është e shkurtër */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* Imazhet nuk dalin kurrë jashtë hapësirës së tyre */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-4);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+
+h2 {
+  font-size: clamp(1.4rem, 3vw, 1.75rem);
+}
+
+h3 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Fokusi i dukshëm kur lëvizim nëpër faqe me tastin Tab */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Elementet që JavaScript-i i fsheh me atributin hidden mbeten të fshehura */
+[hidden] {
+  display: none !important;
+}
+
+.lead {
+  max-width: 65ch;
+  font-size: 1.125rem;
+  color: var(--color-muted);
+}
+
+/* "Skip to main content" shfaqet vetëm kur merr fokus me Tab */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background-color: var(--color-text);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+  color: #ffffff;
+}
+
+/* Pa animacione për përdoruesit që i kanë çaktivizuar */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

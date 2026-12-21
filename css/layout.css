@@ -1,0 +1,181 @@
+/* ==========================================================
+   Struktura: koka, menyja, përmbajtja dhe fundi i faqes
+   Përdoret në: të gjitha faqet
+   ========================================================== */
+
+/* ---------- Koka e faqes dhe menyja ---------- */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  /* Anash: të paktën 1rem; në ekrane të gjera përmbajtja rreshtohet me <main> */
+  padding: var(--space-3) max(var(--space-4), calc((100% - var(--content-width)) / 2));
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.logo:hover {
+  color: var(--color-primary);
+}
+
+.logo-image {
+  width: 40px;
+  height: 40px;
+}
+
+.nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+/* Faqja ku ndodhemi tani */
+.nav-link[aria-current="page"] {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+/* ---------- Përmbajtja kryesore ---------- */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * var(--space-4));
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-8);
+}
+
+main > section {
+  margin-top: var(--space-7);
+}
+
+main > section:first-child {
+  margin-top: var(--space-6);
+}
+
+/* Hyrja e çdo faqeje: panel me ngjyrë të butë */
+.hero,
+.page-intro {
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid #e0e7ff;
+  border-radius: var(--radius-large);
+  background: linear-gradient(135deg, var(--color-primary-soft) 0%, var(--color-accent-soft) 100%);
+}
+
+.page-intro .lead {
+  margin-bottom: 0;
+}
+
+/* Panelet e bardha: çdo element me klasën panel */
+.panel {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-small);
+}
+
+/* Listat me këshilla (board.html dhe contact.html) */
+.tip-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.tip-list li + li {
+  margin-top: var(--space-2);
+}
+
+.tip-list li::marker {
+  color: var(--color-primary);
+}
+
+/* Në sfond të errët fokusi duhet të jetë i bardhë që të duket */
+.site-footer :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ---------- Fundi i faqes ---------- */
+.site-footer {
+  padding: var(--space-6) max(var(--space-4), calc((100% - var(--content-width)) / 2));
+  background-color: var(--color-text);
+  color: #cbd5e1;
+  font-size: 0.95rem;
+}
+
+.site-footer p {
+  margin: 0 0 var(--space-2);
+}
+
+.site-footer p:last-child {
+  margin-bottom: 0;
+}
+
+.site-footer a {
+  color: #c7d2fe;
+}
+
+.site-footer a:hover {
+  color: #ffffff;
+}
+
+/* ---------- Përshtatja për ekrane të ndryshme ---------- */
+
+/* Telefonat e vegjël, p.sh. 360 px */
+@media (max-width: 480px) {
+  .main-nav {
+    width: 100%;
+  }
+
+  .nav-list {
+    justify-content: space-between;
+  }
+
+  .nav-link {
+    padding: var(--space-2) 0.625rem;
+    font-size: 0.95rem;
+  }
+
+  .page-intro {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-4);
+  }
+}
+
+/* Desktopi, p.sh. 1000 px */
+@media (min-width: 960px) {
+  .page-intro {
+    padding: var(--space-7);
+  }
+}

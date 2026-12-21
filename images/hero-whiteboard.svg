@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="380" viewBox="0 0 560 380">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#dbe2ee"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="560" height="380" rx="28" fill="#eef2ff"/>
+  <circle cx="480" cy="60" r="56" fill="#e0e7ff"/>
+  <circle cx="70" cy="330" r="40" fill="#f5d0fe" opacity="0.6"/>
+
+  <!-- Whiteboard -->
+  <rect x="48" y="40" width="464" height="264" rx="16" fill="#ffffff"/>
+  <rect x="48" y="40" width="464" height="264" rx="16" fill="url(#dots)"/>
+  <rect x="48" y="40" width="464" height="264" rx="16" fill="none" stroke="#c7d2fe" stroke-width="8"/>
+
+  <!-- Marker tray -->
+  <rect x="160" y="316" width="240" height="10" rx="5" fill="#a5b4fc"/>
+  <rect x="184" y="308" width="56" height="8" rx="4" fill="#4f46e5"/>
+  <rect x="252" y="308" width="56" height="8" rx="4" fill="#ef4444"/>
+  <rect x="320" y="308" width="56" height="8" rx="4" fill="#22c55e"/>
+
+  <!-- Sticky notes -->
+  <g transform="translate(120 106) rotate(-5)">
+    <rect x="-37" y="-32" width="80" height="72" rx="6" fill="#0f172a" opacity="0.08"/>
+    <rect x="-40" y="-36" width="80" height="72" rx="6" fill="#fde68a"/>
+    <path d="M-26 -14h52M-26 0h40M-26 14h46" stroke="#b45309" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g transform="translate(120 214) rotate(4)">
+    <rect x="-37" y="-32" width="80" height="72" rx="6" fill="#0f172a" opacity="0.08"/>
+    <rect x="-40" y="-36" width="80" height="72" rx="6" fill="#fbcfe8"/>
+    <path d="M-26 -14h48M-26 0h52M-26 14h34" stroke="#be185d" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  </g>
+
+  <!-- Arrow from the notes to the idea -->
+  <path d="M172 168C206 130 236 128 266 148" fill="none" stroke="#1f2937" stroke-width="5" stroke-linecap="round"/>
+  <path d="M258 132L266 148L248 147" fill="none" stroke="#1f2937" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Light bulb -->
+  <path d="M318 102v10M289 114l7 7M347 114l-7 7M276 144h10M350 144h10" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="318" cy="144" r="20" fill="#facc15"/>
+  <rect x="309" y="160" width="18" height="7" rx="2" fill="#94a3b8"/>
+  <rect x="311" y="169" width="14" height="7" rx="3" fill="#64748b"/>
+
+  <!-- Handwriting -->
+  <path d="M212 228q9-10 18 0t18 0t18 0t18 0t18 0t18 0" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M212 256q9-10 18 0t18 0t18 0t18 0" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Checklist -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="392" y="66" width="18" height="18" rx="4" stroke="#4f46e5" stroke-width="3"/>
+    <path d="M396 75l4 4 7-8" stroke="#22c55e" stroke-width="3"/>
+    <path d="M422 75h66" stroke="#94a3b8" stroke-width="5"/>
+    <rect x="392" y="96" width="18" height="18" rx="4" stroke="#4f46e5" stroke-width="3"/>
+    <path d="M396 105l4 4 7-8" stroke="#22c55e" stroke-width="3"/>
+    <path d="M422 105h54" stroke="#94a3b8" stroke-width="5"/>
+    <rect x="392" y="126" width="18" height="18" rx="4" stroke="#4f46e5" stroke-width="3"/>
+    <path d="M422 135h60" stroke="#94a3b8" stroke-width="5"/>
+  </g>
+
+  <!-- Bar chart -->
+  <rect x="404" y="228" width="18" height="34" rx="3" fill="#c7d2fe"/>
+  <rect x="430" y="206" width="18" height="56" rx="3" fill="#a5b4fc"/>
+  <rect x="456" y="184" width="18" height="78" rx="3" fill="#6366f1"/>
+  <path d="M392 168v94h96" fill="none" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M404 214l32-22 32-28" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M456 166L468 164L464 175" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

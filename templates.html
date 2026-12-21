@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Six whiteboard templates for planning, design and learning, with search and a list of favorites.">
+  <title>Templates | Collaborative Whiteboard</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/templates.css">
+  <script src="js/search.js" defer></script>
+  <script src="js/favorites.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">
+      <img class="logo-image" src="images/logo.svg" alt="" width="40" height="40">
+      <span class="logo-text">Collaborative Whiteboard</span>
+    </a>
+    <nav class="main-nav" aria-label="Main menu">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="index.html">Home</a></li>
+        <li><a class="nav-link" href="templates.html" aria-current="page">Templates</a></li>
+        <li><a class="nav-link" href="board.html">Board</a></li>
+        <li><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title">Whiteboard templates</h1>
+      <p class="lead">Six ready-made layouts for planning, design and learning. Search by title, read how each template works and add the ones you like to your favorites.</p>
+    </section>
+
+    <section class="search-section panel" aria-labelledby="search-title">
+      <h2 id="search-title">Find a template</h2>
+      <div class="search-bar" role="search">
+        <label for="search-input">Search by title</label>
+        <input type="search" id="search-input" name="search" placeholder="For example: Kanban" autocomplete="off">
+        <button type="button" id="show-all-button" class="btn btn-secondary">Show all</button>
+      </div>
+      <div class="search-feedback" aria-live="polite">
+        <p id="no-results" class="no-results" hidden>No templates match your search. Try another word or press "Show all".</p>
+      </div>
+    </section>
+
+    <section class="templates-section" aria-labelledby="templates-title">
+      <h2 id="templates-title">All templates</h2>
+      <div class="card-grid">
+        <article class="card" data-id="brainstorming" data-category="planning">
+          <img class="card-image" src="images/template-brainstorming.svg" alt="Colorful sticky notes arranged around a central question mark" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Brainstorming</h3>
+            <p class="card-category">Planning</p>
+            <p class="card-text">Collect as many ideas as possible in a short time. Everyone writes ideas on sticky notes around one question, then the group puts similar notes together and votes on the best ones.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="mind-map" data-category="learning">
+          <img class="card-image" src="images/template-mind-map.svg" alt="A central topic connected by curved branches to four subtopics" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Mind map</h3>
+            <p class="card-category">Learning</p>
+            <p class="card-text">Start with one topic in the middle and draw branches for subtopics and details. It helps when studying for an exam, taking notes or explaining how ideas are connected.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="kanban" data-category="planning">
+          <img class="card-image" src="images/template-kanban.svg" alt="Three columns named To do, Doing and Done with task cards in each column" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Kanban board</h3>
+            <p class="card-category">Planning</p>
+            <p class="card-text">Three columns (To do, Doing and Done) show the state of every task. Move each card to the right as the work progresses, so the whole team can see what is left.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="flowchart" data-category="design">
+          <img class="card-image" src="images/template-flowchart.svg" alt="A flowchart that goes from Start to a step and then to a yes or no decision" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Flowchart</h3>
+            <p class="card-category">Design</p>
+            <p class="card-text">Boxes show steps, diamonds show decisions and arrows show the order. Use it to describe an algorithm, a process at work or the path a user takes through an app.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="retrospective" data-category="learning">
+          <img class="card-image" src="images/template-retrospective.svg" alt="Three columns of sticky notes marked with a plus, a minus and an arrow" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Retrospective</h3>
+            <p class="card-category">Learning</p>
+            <p class="card-text">Look back at a finished project in three columns: what went well, what should improve and what to try next time. Every team member adds at least one note.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="wireframe" data-category="design">
+          <img class="card-image" src="images/template-wireframe.svg" alt="A simple sketch of a web page with a header, an image placeholder, lines of text and three cards" width="320" height="200">
+          <div class="card-body">
+            <h3 class="card-title">Wireframe</h3>
+            <p class="card-category">Design</p>
+            <p class="card-text">Sketch a web page or an app screen with simple boxes for the header, menu, images and text. Agree on the layout with your team before writing any HTML or CSS.</p>
+            <button type="button" class="btn btn-favorite">Add to favorites</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="favorites-section panel" aria-labelledby="favorites-title">
+      <h2 id="favorites-title">My favorites (<span id="favorites-count">0</span>)</h2>
+      <p id="favorites-empty" class="favorites-empty">You have no favorites yet. Press "Add to favorites" on a template to save it here.</p>
+      <ul id="favorites-list" class="favorites-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 Collaborative Whiteboard. A student project for the course <span lang="sq">Programimi në WWW</span>.</p>
+    <p>Questions or ideas? <a href="contact.html">Contact us</a>.</p>
+  </footer>
+</body>
+</html>

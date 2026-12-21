@@ -1,0 +1,177 @@
+/* ==========================================================
+   Shabllonet: kërkimi, kartelat dhe të preferuarat
+   Përdoret në: templates.html
+   ========================================================== */
+
+/* ---------- Shabllonet: kërkimi, kartelat, të preferuarat ---------- */
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.search-bar label {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.search-bar input {
+  flex: 1 1 220px;
+}
+
+.no-results {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-small);
+  background-color: var(--color-warning-soft);
+  color: #92400e;
+  font-weight: 600;
+}
+
+/* Kartelat: 1 kolonë në telefon; numri i kolonave rritet në fund të skedarit */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-small);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-large);
+}
+
+.card-image {
+  width: 100%;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-5);
+}
+
+.card-title {
+  margin-bottom: var(--space-2);
+}
+
+.card-category {
+  align-self: flex-start;
+  margin-bottom: var(--space-3);
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Ngjyra e kategorisë sipas atributit data-category të kartelës */
+.card[data-category="planning"] .card-category {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.card[data-category="design"] .card-category {
+  background-color: #e0f2fe;
+  color: #075985;
+}
+
+.card[data-category="learning"] .card-category {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+/* Teksti zgjerohet, që butonat të rreshtohen në fund të kartelave */
+.card-text {
+  flex: 1;
+  color: var(--color-muted);
+}
+
+.btn-favorite {
+  align-self: flex-start;
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+
+.btn-favorite:hover {
+  border-color: var(--color-primary);
+}
+
+/* Klasa is-favorite shtohet nga JavaScript-i kur shablloni është te të preferuarat */
+.btn-favorite.is-favorite {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.favorites-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.favorites-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+}
+
+.favorite-title {
+  font-weight: 600;
+}
+
+.btn-remove {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-4);
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-danger-dark);
+}
+
+.btn-remove:hover {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+/* ---------- Përshtatja për ekrane të ndryshme ---------- */
+
+/* Tabletët: kartelat në 2 kolona */
+@media (min-width: 640px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktopi, p.sh. 1000 px: kartelat në 3 kolona */
+@media (min-width: 960px) {
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
