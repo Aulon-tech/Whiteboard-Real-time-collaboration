@@ -10,7 +10,8 @@
           "$strokeId": {
             ".validate": "newData.hasChildren(['userId', 'tool', 'size', 'width', 'points', 'createdAt'])",
             "userId": { ".validate": "newData.isString() && newData.val().length <= 80" },
-            "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser)$/)" },
+            "tool": { ".validate": "newData.isString() && newData.val().matches(/^(pen|eraser|text)$/)" },
+            "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200" },
             "size": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40" },
             "width": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120" },
             "color": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9A-Fa-f]{6}$/)" },

@@ -94,7 +94,7 @@ function createBoardSync(handlers) {
     });
 
   function strokeData(stroke) {
-    return {
+    const data = {
       userId,
       tool: stroke.tool,
       color: stroke.color,
@@ -103,6 +103,10 @@ function createBoardSync(handlers) {
       points: stroke.points,
       createdAt: firebase.database.ServerValue.TIMESTAMP,
     };
+    if (stroke.tool === 'text') {
+      data.text = stroke.text; // teksti i shkruar me tastierë
+    }
+    return data;
   }
 
   function noteData(note) {

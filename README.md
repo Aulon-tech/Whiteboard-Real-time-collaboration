@@ -80,6 +80,7 @@ Secili funksionalitet është në skedarin e vet në `js/` dhe ngarkohet vetëm 
 Tabela ka:
 - vizatim me maus, stilolaps ose gisht;
 - gomë, zgjedhje ngjyre dhe madhësie;
+- vegla **Text**: klikoni në tabelë, shkruani me tastierë dhe shtypni `Enter` (`Escape` anulon). Teksti merr ngjyrën dhe madhësinë e zgjedhur;
 - zgjedhje shablloni;
 - shtim, lëvizje dhe fshirje të shënimeve tekstuale;
 - kthim dhe përsëritje të veprimeve me **Undo/Redo**, `Ctrl+Z` dhe `Ctrl+Y`;
@@ -118,7 +119,7 @@ Nëse `js/firebase-config.js` ka konfigurimin e një projekti Firebase, tabela l
 - **Dhoma:** kur hapet `board.html`, krijohet një kod dhome me 6 karaktere, p.sh. `board.html?room=872FXG`. Butoni **Copy invite link** e kopjon këtë lidhje. Kushdo që e hap hyn në të njëjtën dhomë.
 - **Hyrja:** çdo vizitor hyn në mënyrë anonime në Firebase (Anonymous Authentication). Rregullat e databazës i lejojnë vetëm përdoruesit e identifikuar.
 - **Të dhënat:**
-  - `boards/{ROOM}/strokes/{strokeId}` = `{ userId, tool, color, size, width, points: [{x, y}], createdAt }`
+  - `boards/{ROOM}/strokes/{strokeId}` = `{ userId, tool, color, size, width, points: [{x, y}], createdAt }`. Teksti ruhet si vijë me `tool: 'text'`, fushën `text` dhe një pikë të vetme për pozicionin; prandaj Undo/Redo, Clear dhe PNG punojnë njësoj edhe për të.
   - `boards/{ROOM}/notes/{noteId}` = `{ userId, text, x, y, createdAt }`.
   - `boards/{ROOM}/meta/template` = id e shabllonit.
 - **Vizatimi:**
@@ -165,7 +166,7 @@ SDK-ja e Firebase (versioni *compat* 10.14.1) ngarkohet nga `gstatic.com` me `<s
 1. Hapni `board.html`. Te **Tools** duhet të shfaqet pika e gjelbër dhe *Live room ABC123*.
 2. Shtypni **Copy invite link** dhe hapeni lidhjen në një dritare tjetër, në një shfletues tjetër ose në telefon.
 3. Vizatoni në njërën dritare: vija shfaqet në tjetrën ndërsa vizatohet.
-4. Shtoni ose lëvizni një shënim, zgjidhni një shabllon ose shtypni **Clear board**: ndryshimi shihet në të dyja dritaret.
+4. Shkruani një tekst me veglën **Text**, shtoni ose lëvizni një shënim, zgjidhni një shabllon ose shtypni **Clear board**: ndryshimi shihet në të dyja dritaret.
 5. Mbylleni njërën dritare dhe hapeni përsëri lidhjen: vizatimi është ende aty.
 
 ## Ndarja e punës dhe commit-et

@@ -73,6 +73,10 @@ function initDrawingBoard() {
     if (!points.length) {
       return;
     }
+    if (stroke.tool === 'text') {
+      drawText(stroke);
+      return;
+    }
     const color = stroke.tool === 'eraser' ? '#ffffff' : stroke.color;
     context.beginPath();
     if (points.length === 1) {
@@ -93,6 +97,16 @@ function initDrawingBoard() {
       }
     });
     context.stroke();
+  }
+
+  // Teksti ruhet si "vijë" me tool: 'text': points[0] është pozicioni, width madhësia e shkronjave.
+  function drawText(stroke) {
+    const point = stroke.points[0];
+    context.fillStyle = stroke.color;
+    context.font = '600 ' + stroke.width + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    context.textBaseline = 'top';
+    context.textAlign = 'left';
+    context.fillText(stroke.text || '', point.x, point.y);
   }
 
   function redrawAll() {
@@ -144,7 +158,7 @@ function initDrawingBoard() {
       }
       if (Array.isArray(saved.strokes)) {
         saved.strokes.slice(-500).forEach((stroke, index) => {
-          if (!stroke || !Array.isArray(stroke.points) || !['pen', 'eraser'].includes(stroke.tool)) {
+          if (!stroke || !Array.isArray(stroke.points) || !['pen', 'eraser', 'text'].includes(stroke.tool)) {
             return;
           }
           const points = stroke.points.filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
@@ -159,6 +173,7 @@ function initDrawingBoard() {
             size: Number(stroke.size) || 6,
             width: Number(stroke.width) || Number(stroke.size) || 6,
             points,
+            text: typeof stroke.text === 'string' ? stroke.text.slice(0, 200) : undefined,
           });
         });
       }
@@ -505,11 +520,84 @@ function initDrawingBoard() {
     scheduleLocalSave();
   }
 
+  /* ---------- Vegla Text: klikon në tabelë dhe shkruan me tastierë ---------- */
+
+  let textInput = null;
+
+  function openTextInput(point) {
+    closeTextInput(true); // teksti i hapur më parë ruhet
+    const scale = getScale();
+    // Madhësia e shkronjave në pikselët e kanvasit; rritet bashkë me "Size".
+    const fontSize = Math.min(120, Math.round((14 + Number(sizeInput.value) * 2) * scale));
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'board-text-input';
+    input.maxLength = 200;
+    input.placeholder = 'Type and press Enter';
+    input.setAttribute('aria-label', 'Text on the board. Press Enter to add it or Escape to cancel.');
+    input.style.left = (point.x / scale) + 'px';
+    input.style.top = (point.y / scale) + 'px';
+    input.style.fontSize = (fontSize / scale) + 'px';
+    input.style.color = colorInput.value;
+    canvas.parentElement.append(input);
+    textInput = { input, point, fontSize, color: colorInput.value };
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        closeTextInput(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeTextInput(false);
+      }
+    });
+    input.addEventListener('blur', () => closeTextInput(true));
+    setTimeout(() => input.focus(), 0);
+  }
+
+  // save = true: teksti shtohet në tabelë; false: anulohet.
+  function closeTextInput(save) {
+    if (!textInput) {
+      return;
+    }
+    const { input, point, fontSize, color } = textInput;
+    textInput = null;
+    input.remove();
+
+    const text = input.value.trim().slice(0, 200);
+    if (!save || !text) {
+      return;
+    }
+    localCounter += 1;
+    const stroke = {
+      id: sync ? sync.newStrokeId() : 'local-' + localCounter,
+      tool: 'text',
+      text,
+      color,
+      size: Number(sizeInput.value),
+      width: fontSize,
+      points: [point],
+    };
+    strokes.set(stroke.id, stroke);
+    drawPoints(stroke, stroke.points);
+    if (sync) {
+      sync.setStroke(stroke);
+    }
+    recordAction({ type: 'stroke', id: stroke.id, before: null, after: copyStroke(stroke) });
+    scheduleLocalSave();
+  }
+
   canvas.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) {
       return;
     }
     const point = getPoint(event);
+    if (tool === 'text') {
+      event.preventDefault(); // që fokusi të mbetet te fusha e tekstit
+      openTextInput(point);
+      return;
+    }
     localCounter += 1;
     currentStroke = {
       id: sync ? sync.newStrokeId() : 'local-' + localCounter,
@@ -571,10 +659,15 @@ function initDrawingBoard() {
       toolButtons.forEach((item) => {
         item.setAttribute('aria-pressed', item.dataset.tool === tool ? 'true' : 'false');
       });
+      canvas.classList.toggle('is-text-tool', tool === 'text');
     });
   });
 
+  // Ngjyra vlen për stilolapsin dhe tekstin; nga goma kalojmë te stilolapsi.
   colorInput.addEventListener('input', () => {
+    if (tool !== 'eraser') {
+      return;
+    }
     tool = 'pen';
     toolButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.tool === tool ? 'true' : 'false'));
   });
