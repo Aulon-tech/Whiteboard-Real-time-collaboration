@@ -2,6 +2,8 @@
 
 Projekti përfundimtar për lëndën **Programimi në WWW 2026**: një website i vogël me HTML, CSS dhe JavaScript.
 
+> **Kjo është dega `firebase-realtime`.** Këtu tabela për vizatim punon në kohë reale me Firebase. Detyra nuk kërkon backend, databazë apo hyrje, prandaj për dorëzim përdoret dega `static-html-pages` (pa Firebase). Udhëzimet janë te [Tabela në kohë reale](#tabela-në-kohë-reale-me-firebase).
+
 ## Tema dhe qëllimi
 
 **Tema:** tabelat e bardha (whiteboard) për mësim dhe për punë në grup.
@@ -40,8 +42,12 @@ Nuk duhet instalim, server ose lidhje me internet.
 │   ├── search.js         A: kërkimi (templates.html)
 │   ├── contact-form.js   B: formulari (contact.html)
 │   ├── favorites.js      C: të preferuarat (templates.html)
-│   └── drawing-board.js  tabela për vizatim (board.html)
+│   ├── firebase-config.js  konfigurimi i Firebase-it (board.html)
+│   ├── realtime-board.js   sinkronizimi në kohë reale (board.html)
+│   └── drawing-board.js    tabela për vizatim (board.html)
 ├── images/               ilustrimet SVG dhe logoja
+├── database.rules.json   rregullat e sigurisë së databazës
+├── firebase.json         konfigurimi për Firebase CLI dhe emulatorin
 └── README.md
 ```
 
@@ -72,7 +78,46 @@ Secili funksionalitet është në skedarin e vet në `js/` dhe ngarkohet vetëm 
 
 ### Shtesë: tabela për vizatim: `initDrawingBoard()` në `js/drawing-board.js`
 
-Vizatim me maus, stilolaps ose gisht, gomë, zgjedhje ngjyre dhe madhësie, pastrim me konfirmim dhe shkarkim si PNG. Vizatimi nuk ruhet. Kjo veçori nuk është pjesë e tri funksionaliteteve të vlerësuara.
+Vizatim me maus, stilolaps ose gisht, gomë, zgjedhje ngjyre dhe madhësie, pastrim me konfirmim dhe shkarkim si PNG. Në këtë degë tabela ndahet me të tjerët në kohë reale (shih më poshtë). Kjo veçori nuk është pjesë e tri funksionaliteteve të vlerësuara.
+
+## Tabela në kohë reale me Firebase
+
+Çdo tabelë ka një kod me 6 shkronja në adresë, p.sh. `board.html#K7QF2M`. Kush e hap të njëjtën adresë, vizaton në të njëjtën tabelë:
+
+- vizat e të tjerëve shfaqen ndërsa vizatohen (dërgohen çdo 50 ms);
+- tabela ruhet në Firebase, prandaj vizatimi mbetet kur hapet përsëri e njëjta lidhje;
+- **Copy invite link** e kopjon lidhjen, **New board** hap një tabelë të re;
+- shihet gjendja e lidhjes (**Live**) dhe sa persona e kanë hapur tabelën;
+- **Clear board** e pastron tabelën për të gjithë.
+
+Pa Firebase (ose pa internet) tabela punon si më parë, vetëm në atë pajisje.
+
+### Si funksionon
+
+- `js/realtime-board.js` hyn në Firebase në mënyrë anonime dhe dëgjon `boards/{kodi}/strokes`. Me `child_added` ngarkohen vizat ekzistuese; me `child_changed` vijnë vizat që po vizatohen; me `child_removed` pastrimi.
+- Çdo vizë ka veglën, ngjyrën, trashësinë dhe pikat në pikselët e kanvasit (1200 × 675), prandaj del njësoj në çdo ekran.
+- `js/drawing-board.js` i mban vizat në një `Map` dhe e rivizaton tabelën sipas id-ve të Firebase-it, që renditen sipas kohës. Kështu të gjithë e shohin gomën në të njëjtin rend.
+- Prania: secili shkruan veten te `boards/{kodi}/users`; `onDisconnect()` e fshin kur mbyllet skeda.
+- `database.rules.json` lejon vetëm përdorues të hyrë (anonimisht), kode me 6 shkronja dhe vizat me fushat e sakta (`pen` ose `eraser`, ngjyrë `#rrggbb`, trashësi 1–300). Secili mund të shkruajë vetëm praninë e vet.
+
+### Lidhja me një projekt Firebase
+
+1. Në [Firebase Console](https://console.firebase.google.com/) krijoni një projekt dhe shtoni një **Web app**.
+2. **Build → Realtime Database → Create database**.
+3. **Build → Authentication → Sign-in method → Anonymous → Enable**.
+4. Te **Realtime Database → Rules** ngjitni përmbajtjen e `database.rules.json` dhe shtypni **Publish** (ose me Firebase CLI: `firebase deploy --only database`).
+5. Kopjoni vlerat e Web app-it (**Project settings → General → Your apps**) te `js/firebase-config.js`.
+6. Hapeni faqen përmes një serveri, jo me dy klikime: p.sh. GitHub Pages, Firebase Hosting ose `python -m http.server` në dosjen e projektit, pastaj `http://localhost:8000/board.html`.
+
+### Testimi pa projekt Firebase (emulatori)
+
+Duhen Node.js dhe Java 21 ose më e re (firebase-tools 16 kërkon Java 25).
+
+```text
+npx firebase-tools@15 emulators:start --only auth,database --project demo-whiteboard
+```
+
+Pastaj hapni `http://localhost:8000/board.html?emulator=1` në dy skeda (me `python -m http.server` në një terminal tjetër). Me `?emulator=1` faqja lidhet me emulatorin në `127.0.0.1` në vend të Firebase-it të vërtetë.
 
 ## Ndarja e punës dhe commit-et
 
@@ -96,5 +141,6 @@ Projekti u bë në dy faza. Në fazën e parë grupi ndërtoi një tabelë në k
 
 - **Mjeti:** Claude (Claude Code, Anthropic).
 - **Faza 2 (versioni që dorëzohet):** është bërë tërësisht me AI, sepse kërkesat e projektit u publikuan vonë. AI-ja e analizoi projektin sipas kërkesave, e hoqi versionin React + Firebase dhe shkroi faqet HTML, ilustrimet SVG, CSS-in, JavaScript-in dhe këtë README.
+- **Dega `firebase-realtime`:** tabela në kohë reale (`realtime-board.js`, ndryshimet në `drawing-board.js` dhe `board.html`, rregullat e databazës) është shkruar tërësisht me AI. U testua me Firebase Emulator në dy skeda: ngarkimi i tabelës, vizat gjatë vizatimit, goma, pastrimi për të gjithë, prania dhe rregullat që refuzojnë të dhëna të gabuara.
 - **Faza 1 (versioni React + Firebase):** me sa dimë, edhe aty është përdorur AI, por nuk jemi të sigurt për cilat pjesë.
 - **Çka është verifikuar:** faqet u testuan në shfletues në 360 px dhe 1000 px (pa lëvizje horizontale, kartelat në tri kolona në desktop, fokusi i dukshëm me Tab). U provuan kërkimi, formulari me të dhëna të sakta dhe të gabuara, lista e të preferuarave dhe tabela për vizatim.

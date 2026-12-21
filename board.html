@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A simple drawing board with a pen, an eraser, colors and sizes. Download your drawing as a PNG picture.">
+  <meta name="description" content="A shared drawing board: send the link to your team and draw together in real time.">
   <title>Board | Collaborative Whiteboard</title>
   <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/board.css">
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js" defer></script>
+  <script src="js/firebase-config.js" defer></script>
+  <script src="js/realtime-board.js" defer></script>
   <script src="js/drawing-board.js" defer></script>
 </head>
 <body>
@@ -33,7 +38,21 @@
   <main id="main-content">
     <section class="page-intro" aria-labelledby="page-title">
       <h1 id="page-title">Drawing board</h1>
-      <p class="lead">Sketch an idea with the pen, fix mistakes with the eraser and download the result as a PNG picture. The drawing exists only in this browser tab: nothing is saved or sent anywhere.</p>
+      <p class="lead">Sketch an idea with the pen, fix mistakes with the eraser and download the result as a PNG picture. Send the invite link to your team: everyone who opens it draws on the same board and sees every stroke as it is drawn.</p>
+    </section>
+
+    <section class="board-room panel" aria-labelledby="room-title">
+      <h2 id="room-title">Live board</h2>
+      <div class="room-bar">
+        <p class="room-code">Board code: <strong id="room-code">------</strong></p>
+        <p id="connection-status" class="connection-status" data-state="connecting" role="status">Connecting…</p>
+        <p id="online-count" class="online-count">Only you are here</p>
+        <div class="room-actions">
+          <button type="button" id="copy-link-button" class="btn btn-primary">Copy invite link</button>
+          <a id="new-board-link" class="btn btn-secondary" href="board.html">New board</a>
+        </div>
+      </div>
+      <p id="copy-feedback" class="copy-feedback" aria-live="polite"></p>
     </section>
 
     <section class="board-tools panel" aria-labelledby="tools-title">
@@ -71,7 +90,8 @@
       <ul class="tip-list">
         <li>Use a thick pen for titles and a thin pen for details.</li>
         <li>Pick a layout on the <a href="templates.html">Templates</a> page and sketch it here.</li>
-        <li>Download the board before you close the tab, because the drawing is not saved.</li>
+        <li>The board is saved: open the same invite link later and your drawing is still there.</li>
+        <li>Clear board removes the drawing for everyone on the board.</li>
       </ul>
     </section>
   </main>

@@ -63,3 +63,75 @@ input[type="range"] {
   cursor: crosshair;
   touch-action: none; /* në telefon gishti vizaton, nuk e lëviz faqen */
 }
+
+/* ---------- Tabela në kohë reale ---------- */
+.room-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.room-bar p {
+  margin: 0;
+}
+
+.room-code strong {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+}
+
+/* Pika me ngjyrë para gjendjes së lidhjes (data-state e vendos JavaScript-i) */
+.connection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.connection-status::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background-color: var(--color-border-strong);
+}
+
+.connection-status[data-state="live"] {
+  color: var(--color-success);
+}
+
+.connection-status[data-state="live"]::before {
+  background-color: #16a34a;
+}
+
+.connection-status[data-state="connecting"]::before {
+  background-color: #d97706;
+}
+
+.connection-status[data-state="error"] {
+  color: var(--color-danger-dark);
+}
+
+.connection-status[data-state="error"]::before {
+  background-color: var(--color-danger);
+}
+
+.online-count {
+  color: var(--color-muted);
+}
+
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.copy-feedback {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}

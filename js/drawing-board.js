@@ -1,6 +1,9 @@
 /*
- * Shtesë: tabela për vizatim
- * Ngarkohet në: board.html
+ * Shtesë: tabela për vizatim në kohë reale
+ * Ngarkohet në: board.html, pas realtime-board.js
+ *
+ * Tabela mban një listë vizash. Çdo vizë ka veglën, ngjyrën, trashësinë dhe pikat.
+ * Vizat e tjera vijnë nga Firebase përmes createBoardSync() (realtime-board.js).
  */
 
 function initDrawingBoard() {
@@ -18,9 +21,10 @@ function initDrawingBoard() {
   const clearButton = document.querySelector('#clear-board-button');
   const downloadButton = document.querySelector('#download-board-button');
 
+  const strokes = new Map(); // id → { tool, color, size, points: [{x, y}] }
   let tool = 'pen'; // 'pen' ose 'eraser'
-  let isDrawing = false;
-  let lastPoint = null;
+  let activeId = null; // viza që po vizatohet tani nga ky përdorues
+  let renderQueued = false;
 
   function fillWhite() {
     context.fillStyle = '#ffffff';
@@ -34,6 +38,7 @@ function initDrawingBoard() {
   }
 
   // Pozicioni i mausit, i stilolapsit ose i gishtit në pikselët e kanvasit.
+  // Kështu e njëjta vizë del në të njëjtin vend në çdo ekran.
   function getPoint(event) {
     const rect = canvas.getBoundingClientRect();
     const scale = getScale();
@@ -43,19 +48,21 @@ function initDrawingBoard() {
     };
   }
 
-  // Ngjyra e vizatimit: goma vizaton me të bardhë.
-  function getColor() {
-    return tool === 'eraser' ? '#ffffff' : colorInput.value;
+  // Goma vizaton me të bardhë.
+  function getStrokeColor(stroke) {
+    return stroke.tool === 'eraser' ? '#ffffff' : stroke.color;
   }
 
-  // Trashësia në pikselët e kanvasit; në ekran del aq sa tregon "Size".
-  function getLineWidth() {
-    return Number(sizeInput.value) * getScale();
+  function drawDot(stroke, point) {
+    context.fillStyle = getStrokeColor(stroke);
+    context.beginPath();
+    context.arc(point.x, point.y, stroke.size / 2, 0, Math.PI * 2);
+    context.fill();
   }
 
-  function drawLine(from, to) {
-    context.strokeStyle = getColor();
-    context.lineWidth = getLineWidth();
+  function drawSegment(stroke, from, to) {
+    context.strokeStyle = getStrokeColor(stroke);
+    context.lineWidth = stroke.size;
     context.lineCap = 'round';
     context.lineJoin = 'round';
     context.beginPath();
@@ -64,13 +71,66 @@ function initDrawingBoard() {
     context.stroke();
   }
 
-  // Një klikim i vetëm vizaton një pikë të rrumbullakët.
-  function drawDot(point) {
-    context.fillStyle = getColor();
+  function drawStroke(stroke) {
+    const points = stroke.points;
+    if (points.length === 0) {
+      return;
+    }
+    if (points.length === 1) {
+      drawDot(stroke, points[0]);
+      return;
+    }
+    context.strokeStyle = getStrokeColor(stroke);
+    context.lineWidth = stroke.size;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
     context.beginPath();
-    context.arc(point.x, point.y, getLineWidth() / 2, 0, Math.PI * 2);
-    context.fill();
+    context.moveTo(points[0].x, points[0].y);
+    points.slice(1).forEach((point) => context.lineTo(point.x, point.y));
+    context.stroke();
   }
+
+  // Vizaton gjithë tabelën nga e para. Id-të e Firebase-it renditen sipas kohës,
+  // prandaj të gjithë i shohin vizat (edhe gomën) në të njëjtin rend.
+  function render() {
+    renderQueued = false;
+    fillWhite();
+    [...strokes.keys()].sort().forEach((id) => drawStroke(strokes.get(id)));
+  }
+
+  // Shumë ndryshime brenda një kuadri vizatohen vetëm një herë. Në një dritare të fshehur
+  // requestAnimationFrame nuk thirret, prandaj kohëmatësi vizaton pas 100 ms; vizaton
+  // ai që thirret i pari.
+  function scheduleRender() {
+    if (renderQueued) {
+      return;
+    }
+    renderQueued = true;
+    const renderOnce = () => {
+      if (renderQueued) {
+        render();
+      }
+    };
+    requestAnimationFrame(renderOnce);
+    setTimeout(renderOnce, 100);
+  }
+
+  // Lidhja me Firebase; pa realtime-board.js tabela punon vetëm këtu.
+  const sync = typeof createBoardSync === 'function'
+    ? createBoardSync({
+        onStrokeChanged(id, stroke) {
+          strokes.set(id, stroke);
+          scheduleRender();
+        },
+        onStrokeRemoved(id) {
+          strokes.delete(id);
+          if (id === activeId) {
+            activeId = null; // dikush e pastroi tabelën gjatë vizatimit
+          }
+          scheduleRender();
+        },
+      })
+    : null;
 
   function selectTool(newTool) {
     tool = newTool;
@@ -83,24 +143,36 @@ function initDrawingBoard() {
     if (event.button !== 0) {
       return; // vetëm butoni i majtë i mausit, stilolapsi ose gishti
     }
-    isDrawing = true;
-    lastPoint = getPoint(event);
     canvas.setPointerCapture(event.pointerId);
-    drawDot(lastPoint);
+    const stroke = {
+      tool,
+      color: colorInput.value,
+      size: Number(sizeInput.value) * getScale(), // në ekran del aq sa tregon "Size"
+      points: [getPoint(event)],
+    };
+    activeId = sync ? sync.createStroke(stroke) : 'local-' + Date.now();
+    strokes.set(activeId, stroke);
+    drawDot(stroke, stroke.points[0]);
   });
 
   canvas.addEventListener('pointermove', (event) => {
-    if (!isDrawing) {
+    if (activeId === null) {
       return;
     }
+    const stroke = strokes.get(activeId);
     const point = getPoint(event);
-    drawLine(lastPoint, point);
-    lastPoint = point;
+    drawSegment(stroke, stroke.points[stroke.points.length - 1], point);
+    stroke.points.push(point);
+    if (sync) {
+      sync.updateStroke(activeId);
+    }
   });
 
   function stopDrawing() {
-    isDrawing = false;
-    lastPoint = null;
+    if (activeId !== null && sync) {
+      sync.finishStroke(activeId);
+    }
+    activeId = null;
   }
 
   canvas.addEventListener('pointerup', stopDrawing);
@@ -118,8 +190,13 @@ function initDrawingBoard() {
   });
 
   clearButton.addEventListener('click', () => {
-    if (confirm('Clear the whole board? This cannot be undone.')) {
-      fillWhite();
+    if (confirm('Clear the whole board for everyone? This cannot be undone.')) {
+      strokes.clear();
+      activeId = null;
+      render();
+      if (sync) {
+        sync.clear();
+      }
     }
   });
 
@@ -133,7 +210,7 @@ function initDrawingBoard() {
     link.remove();
   });
 
-  fillWhite();
+  render();
 }
 
 initDrawingBoard();
